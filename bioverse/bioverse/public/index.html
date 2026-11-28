@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIOVERSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--bg2:#0d1426;--card:#111a30;--line:#1f2c4a;--tx:#e8eefc;--mut:#8b9bbd;--cy:#2de2e6;--pu:#8b5cf6;--gr:#34d399;--rd:#f87171;--r:16px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a1f4d55,transparent),var(--bg);color:var(--tx);font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:#070b16ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px;background:linear-gradient(90deg,var(--cy),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;background-color:transparent;cursor:pointer}
+nav{display:flex;gap:4px}nav button{background:none;padding:8px 14px;border-radius:10px;color:var(--mut);font-weight:600}
+nav button.on,nav button:hover{background:var(--card);color:var(--tx)}
+#q{flex:1;min-width:150px;max-width:340px;background:var(--card);border:1px solid var(--line);color:var(--tx);padding:9px 14px;border-radius:12px;font:inherit}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px 14px 4px 4px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#06101f}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;border:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .tx{position:relative;padding:28px;background:linear-gradient(0deg,#070b16f2 15%,transparent);width:100%}
+.hero h1{margin:4px 0 6px;font-size:clamp(28px,5vw,48px);font-weight:800}
+.hero p{max-width:560px;color:#c9d4ee;margin:0 0 16px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:#ffffff18;margin-right:6px}
+.btn{padding:11px 22px;border-radius:12px;font-weight:800;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.p{background:linear-gradient(90deg,var(--cy),var(--gr));color:#04121b;box-shadow:0 6px 24px #2de2e633}
+.s{background:#ffffff1a;margin-left:8px}
+h2{margin:34px 0 14px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;box-shadow:0 8px 24px #0006}
+.card:hover{transform:scale(1.04);border-color:var(--cy);box-shadow:0 12px 36px #2de2e61f}
+.card svg{display:block;width:100%;height:150px}
+.card .b{padding:14px}.card h3{margin:0 0 4px;font-size:17px}.card p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:12px}
+.soon{color:#fbbf24}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:var(--card);border:1px solid var(--line);padding:7px 14px;border-radius:20px;color:var(--mut);font-weight:600}
+.chip.on{background:var(--pu);border-color:var(--pu);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+@media(max-width:760px){.two{grid-template-columns:1fr}nav button{padding:8px 9px}.me{margin-left:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:26px;display:block;color:var(--cy)}
+.ach{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ach.off{opacity:.4;filter:grayscale(1)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pu),var(--cy));font-weight:800;color:#06101f}
+.avs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.avs button{width:48px;height:48px;border-radius:50%;font-weight:800;color:#06101f;border:3px solid transparent}.avs button.on{border-color:#fff}
+input.n{background:var(--bg2);border:1px solid var(--line);color:var(--tx);padding:10px 14px;border-radius:12px;font:inherit;margin-right:8px}
+.ov{position:fixed;inset:0;background:#02050dd9;z-index:50;display:grid;place-items:center;padding:16px;animation:in .2s}
+.qb{background:var(--bg2);border:1px solid var(--cy);border-radius:20px;padding:24px;max-width:560px;width:100%}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);padding:12px 16px;border-radius:12px;margin-top:10px}
+.opt:hover:not([disabled]){border-color:var(--cy)}.opt.ok{background:#064e3b;border-color:var(--gr)}.opt.no{background:#5b1a1a;border-color:var(--rd)}
+.exp{margin-top:14px;padding:12px;border-left:3px solid var(--gr);background:#ffffff0a;border-radius:8px}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--pu);padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 8px 30px #0008;animation:in .3s}
+.load{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;transition:opacity .4s}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.pl{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.dot{width:9px;height:9px;border-radius:50%;background:var(--gr)}.dot.off{background:#64748b}
+.bar{height:8px;background:var(--bg2);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gr))}.mut{color:var(--mut)}
+select.n{background:var(--bg2);border:1px solid var(--line);color:var(--tx);padding:10px 14px;border-radius:12px;font:inherit}
+.qg{display:grid;grid-template-columns:2fr 1fr;gap:20px}@media(max-width:760px){.qg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="load" id="load"><div class="logo" style="font-size:42px">BIOVERSE</div></div>
+<header>
+  <div class="logo" data-go="home">BIOVERSE</div>
+  <nav><button data-go="home" id="n-home">Início</button><button data-go="library" id="n-library">Biblioteca</button><button data-go="profile" id="n-profile">Perfil</button></nav>
+  <input id="q" type="search" placeholder="Pesquisar jogos" aria-label="Pesquisar jogos">
+  <div class="me" data-go="profile" style="cursor:pointer"><div class="av" id="hav"></div><div><div id="hname" style="font-weight:600;line-height:1.1"></div><small id="hpts" style="color:var(--cy)"></small></div></div>
+</header>
+<main id="app"></main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="multiplayer.js"></script>
+<script>
+/* ===== database.js: jogos e perguntas ===== */
+const GAMES=[
+{id:"energy",nome:"Missão: Energia Vital",cat:"Aventura",dif:"Média",tempo:"10 min",cor:["#0e7490","#34d399"],desc:"Plataforma 2D: colete moléculas e responda desafios em 3 fases.",obj:"Atravessar as 3 fases coletando glicose e respondendo desafios sobre carboidratos sem perder todas as vidas.",como:"Corra, pule, evite inimigos e colete moléculas. Objetos especiais abrem perguntas.",ctrl:"Setas ou A/D para mover, espaço para pular. No celular: botões virtuais.",destaque:1},
+{id:"lab",nome:"Laboratório Molecular",cat:"Simulação",dif:"Fácil",tempo:"8 min",cor:["#4c1d95","#2de2e6"],desc:"Analise amostras e classifique cada carboidrato como cientista.",obj:"Identificar a classificação e a função de cada amostra analisada.",como:"Escolha uma amostra, rode a análise e classifique a molécula.",ctrl:"Mouse ou toque."},
+{id:"defense",nome:"Defesa do Organismo",cat:"Estratégia",dif:"Difícil",tempo:"12 min",cor:["#9a3412","#8b5cf6"],desc:"Tower defense lúdico sobre energia e estrutura nas células.",obj:"Resistir a 3 ondas posicionando estruturas e liberando melhorias com perguntas.",como:"Gaste recursos para posicionar estruturas. Acertos liberam melhorias.",ctrl:"Mouse ou toque."},
+{id:"escape",nome:"Escape Room: O Código da Glicose",cat:"Quebra-cabeças",dif:"Média",tempo:"10 min",cor:["#1e1b4b","#f59e0b"],desc:"Preso no laboratório: resolva 4 enigmas interligados para sair.",obj:"Descobrir os códigos de cada sala usando pistas científicas.",como:"Explore objetos, junte pistas no inventário e digite os códigos.",ctrl:"Mouse ou toque, teclado para códigos."},
+{id:"battle",nome:"Batalha Molecular",cat:"RPG",dif:"Média",tempo:"10 min",cor:["#831843","#8b5cf6"],desc:"RPG por turnos com carboidratos como personagens.",obj:"Vencer inimigos usando habilidades liberadas por respostas corretas.",como:"Escolha ataques; acertar a pergunta libera a habilidade especial.",ctrl:"Mouse ou toque."},
+{id:"market",nome:"Supermercado dos Carboidratos",cat:"Conhecimentos gerais",dif:"Fácil",tempo:"6 min",cor:["#166534","#2de2e6"],desc:"Monte o carrinho certo arrastando alimentos para a lista.",obj:"Separar alimentos ricos em amido, açúcares, lactose e fibras.",como:"Arraste cada alimento ao carrinho que corresponde ao pedido.",ctrl:"Arrastar e soltar com mouse ou toque."},
+{id:"space",nome:"Space Mission: Carbohydrate",cat:"Arcade",dif:"Média",tempo:"10 min",cor:["#0b1437","#8b5cf6"],desc:"Nave espacial, 3 planetas e um chefe com perguntas no caminho.",obj:"Percorrer as 3 fases e derrotar o chefe.",como:"Atire nos inimigos, desvie e responda desafios para melhorar a nave.",ctrl:"Setas e espaço. No celular: botões virtuais."},
+{id:"quiz",nome:"Quiz Battle",cat:"Conhecimentos gerais",dif:"Média",tempo:"5 min",cor:["#312e81","#f472b6"],mp:1,desc:"Multiplayer online: todos respondem às mesmas perguntas, valendo velocidade.",obj:"Somar mais pontos que os outros jogadores ou que a equipe adversária.",como:"Crie uma sala e passe o código aos colegas, ou entre com um código. Cada acerto vale 100 pontos mais um bônus de velocidade.",ctrl:"Mouse ou toque."}
+];
+const SOLO=GAMES.filter(g=>!g.mp);
+const CATS=["Aventura","Estratégia","Simulação","RPG","Quebra-cabeças","Arcade","Conhecimentos gerais"];
+/* [pergunta, correta, [erradas], explicação] */
+const Q=[
+["A glicose é classificada como:","Monossacarídeo",["Dissacarídeo","Polissacarídeo","Lipídio"],"A glicose é um açúcar simples (C₆H₁₂O₆), um monossacarídeo, e não pode ser quebrada em açúcares menores por hidrólise."],
+["A sacarose, o açúcar de mesa, é um:","Dissacarídeo",["Monossacarídeo","Polissacarídeo","Aminoácido"],"A sacarose é formada por glicose + frutose, portanto é um dissacarídeo."],
+["Qual carboidrato é a principal reserva energética dos vegetais?","Amido",["Glicogênio","Celulose","Lactose"],"Plantas armazenam energia na forma de amido, em raízes, tubérculos e sementes."],
+["Qual polissacarídeo é a reserva energética de animais (e também ocorre em fungos)?","Glicogênio",["Amido","Celulose","Frutose"],"O glicogênio é armazenado principalmente no fígado e nos músculos dos animais, e também ocorre em fungos."],
+["Qual é a função principal da celulose?","Estrutural, na parede celular vegetal",["Reserva de energia animal","Transporte de oxigênio","Catalisar reações"],"A celulose reforça a parede celular das células vegetais."],
+["Seres humanos conseguem digerir a celulose para obter glicose?","Não; ela atua como fibra alimentar",["Sim, totalmente","Sim, no estômago","Apenas em crianças"],"Não temos enzimas para quebrar a celulose, mas as fibras ajudam no funcionamento do intestino."],
+["A lactose, presente no leite, é formada por:","Glicose + galactose",["Glicose + frutose","Duas glicoses","Frutose + frutose"],"Lactose = glicose + galactose, um dissacarídeo."],
+["Qual destes NÃO é um monossacarídeo?","Maltose",["Glicose","Frutose","Galactose"],"A maltose é um dissacarídeo formado por duas glicoses."],
+["Qual a diferença entre glicose e glicogênio?","Glicose é um açúcar simples; glicogênio é um polissacarídeo de reserva",["São a mesma substância","Glicogênio é um monossacarídeo","Glicose é a reserva dos animais"],"O glicogênio é um polímero formado por muitas unidades de glicose."],
+["Arroz e batata são fontes principalmente de:","Amido",["Lactose","Celulose","Sacarose"],"Esses alimentos acumulam amido como reserva vegetal."],
+["A frutose, encontrada em frutas, é um:","Monossacarídeo",["Dissacarídeo","Polissacarídeo","Proteína"],"A frutose é um açúcar simples; junto com a glicose forma a sacarose."],
+["A maltose é formada pela união de:","Duas glicoses",["Glicose e frutose","Glicose e galactose","Duas frutoses"],"Maltose = glicose + glicose."],
+["Qual carboidrato é a fonte imediata de energia para as células?","Glicose",["Celulose","Amido cru","Quitina"],"A glicose é oxidada na respiração celular para gerar ATP."],
+["Todos os carboidratos têm a mesma função no organismo.","Falso",["Verdadeiro"],"Há funções energéticas (glicose), de reserva (amido, glicogênio) e estruturais (celulose)."]
+];
+/* ===== profile.js + achievements.js ===== */
+const KEY="bioverse.v1",AV=["#2de2e6","#8b5cf6","#34d399","#fbbf24","#f472b6","#60a5fa"];
+const ACH=[
+{id:"first",n:"Primeiro Passo",d:"Conclua o primeiro jogo.",f:s=>Object.values(s.games).some(g=>g.done)},
+{id:"sci",n:"Cientista",d:"Conclua o Laboratório Molecular.",f:s=>s.games.lab?.done},
+{id:"exp",n:"Explorador",d:"Conclua todas as fases de Energia Vital.",f:s=>s.games.energy?.done},
+{id:"mestre",n:"Mestre dos Carboidratos",d:"Acerte 90% das perguntas (mínimo 10 respondidas).",f:s=>s.q.total>=10&&s.q.ok/s.q.total>=.9},
+{id:"master",n:"BIOVERSE Master",d:"Conclua todos os "+SOLO.length+" jogos individuais.",f:s=>SOLO.every(g=>s.games[g.id]?.done)}];
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games)return s}catch(e){}return{name:"Jogador",av:0,pts:0,games:{},hist:[],ach:{},q:{ok:0,total:0}}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function finish(id,r){ // r: pontos, tempo, erros, acertos, total, completo
+ const g=S.games[id]||(S.games[id]={plays:0,best:0,bestTime:null,errs:0,done:false});
+ g.plays++;g.errs+=r.erros||0;g.best=Math.max(g.best,r.pontos);
+ if(r.completo){g.done=true;g.bestTime=g.bestTime==null?r.tempo:Math.min(g.bestTime,r.tempo)}
+ S.pts+=r.pontos;S.q.ok+=r.acertos||0;S.q.total+=r.total||0;
+ S.hist.unshift({id,t:Date.now(),p:r.pontos,tempo:r.tempo,e:r.erros||0});S.hist=S.hist.slice(0,30);
+ const novas=ACH.filter(a=>!S.ach[a.id]&&a.f(S));novas.forEach(a=>{S.ach[a.id]=Date.now();toast("Conquista: "+a.n)});
+ save();head();return novas}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)}
+/* ===== quiz.js: componente reutilizável ===== */
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function ask(q,cb){
+ const ov=document.createElement("div");ov.className="ov";
+ ov.innerHTML=`<div class="qb" role="dialog" aria-modal="true"><h3 style="margin-top:0">${q[0]}</h3><div id="o"></div><div id="x"></div></div>`;
+ document.body.append(ov);let done=false;
+ shuffle([q[1],...q[2]]).forEach(t=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{
+  if(done)return;done=true;const ok=t===q[1];
+  ov.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q[1])x.classList.add("ok")});
+  if(!ok)b.classList.add("no");
+  ov.querySelector("#x").innerHTML=`<div class="exp"><b>${ok?"Correto!":"Não foi dessa vez."}</b> ${q[3]}</div><button class="btn p" style="margin-top:14px" id="c">Continuar</button>`;
+  ov.querySelector("#c").onclick=()=>{ov.remove();cb(ok)};ov.querySelector("#c").focus()};ov.querySelector("#o").append(b)});
+}
+/* ===== navigation.js + app.js ===== */
+const $=s=>document.querySelector(s),app=$("#app");
+const GID=id=>GAMES.find(g=>g.id===id);
+const READY={}; // jogos implementados: READY[id]={mount(el,api),unmount()}
+let cur=null;
+function cover(g){
+ const ic={energy:'<rect x="30" y="130" width="90" height="10" rx="5"/><rect x="150" y="100" width="80" height="10" rx="5"/><circle cx="190" cy="80" r="12"/>',lab:'<path d="M135 50h50v35l35 55H100l35-55z" fill="none" stroke="#fff" stroke-width="6"/>',defense:'<path d="M160 40l55 20v40c0 30-25 45-55 55-30-10-55-25-55-55V60z" fill="none" stroke="#fff" stroke-width="6"/>',escape:'<rect x="125" y="85" width="70" height="55" rx="8"/><path d="M140 85V70a20 20 0 0140 0v15" fill="none" stroke="#fff" stroke-width="6"/>',battle:'<path d="M110 50l100 90M210 50l-100 90" stroke="#fff" stroke-width="8" stroke-linecap="round"/>',market:'<path d="M95 60h25l20 60h60l15-45H128" fill="none" stroke="#fff" stroke-width="6"/><circle cx="150" cy="135" r="8"/><circle cx="200" cy="135" r="8"/>',space:'<path d="M160 40l25 80h-50z"/><path d="M135 120l-18 22 43-10 43 10-18-22z" opacity=".7"/>',quiz:'<circle cx="160" cy="90" r="38" fill="none" stroke="#fff" stroke-width="6"/><path d="M148 80a12 12 0 1124 0c0 10-12 10-12 22" fill="none" stroke="#fff" stroke-width="6"/>'}[g.id];
+ return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${g.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.cor[0]}"/><stop offset="1" stop-color="${g.cor[1]}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g${g.id})"/><polygon points="260,20 290,37 290,71 260,88 230,71 230,37" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><polygon points="40,100 60,111 60,133 40,144 20,133 20,111" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/><g fill="#fff" fill-opacity=".92">${ic}</g></svg>`}
+const card=g=>`<article class="card" data-go="game/${g.id}" tabindex="0">${cover(g)}<div class="b"><h3>${g.nome}</h3><p>${g.desc}</p><div class="meta"><span class="tag">${g.cat}</span><span>${g.dif}</span><span>${g.tempo}</span>${READY[g.id]||g.mp?"":'<span class="soon">Em breve</span>'}</div><button class="btn p" data-go="play/${g.id}">${g.mp?"Jogar online":"Jogar"}</button></div></article>`;
+function head(){$("#hname").textContent=S.name;$("#hpts").textContent=S.pts+" pts";const a=$("#hav");a.style.background=AV[S.av];a.textContent=S.name[0].toUpperCase()}
+function route(){
+ if(cur&&cur.unmount){cur.unmount();cur=null}
+ const [p,id]=(location.hash.slice(2)||"home").split("/");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.id==="n-"+p));
+ scrollTo(0,0);({home,library,game,play,profile,mp:i=>MP.route(i)}[p]||home)(id);}
+function home(){const f=GAMES.find(g=>g.destaque);
+ app.innerHTML=`<section class="hero">${cover(f)}<div class="tx"><span class="tag">${f.cat}</span><span class="tag">Em destaque</span><h1>${f.nome}</h1><p>${f.desc}</p><button class="btn p" data-go="play/${f.id}">JOGAR AGORA</button><button class="btn s" data-go="game/${f.id}">VER DETALHES</button></div></section>
+ <h2>Jogos disponíveis</h2><div class="grid">${GAMES.map(card).join("")}</div>
+ <h2>Recomendados para você</h2><div class="grid">${GAMES.filter(g=>!S.games[g.id]?.done&&g.dif!=="Difícil").slice(0,3).map(card).join("")||"<p>Você concluiu todos os jogos!</p>"}</div>
+ <h2>Categorias</h2><div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join("")}</div>
+ <h2>Treino rápido</h2><div class="panel"><p style="margin-top:0">Responda 6 perguntas sobre carboidratos enquanto os jogos da Etapa 2 não chegam. Os pontos entram no seu total.</p><button class="btn p" data-go="play/treino">Começar treino</button></div>`}
+let filt="Todas";
+function library(){
+ const t=($("#q").value||"").toLowerCase();
+ const list=GAMES.filter(g=>(filt==="Todas"||g.cat===filt)&&(g.nome+g.desc+g.cat).toLowerCase().includes(t));
+ app.innerHTML=`<h2 style="margin-top:0">Biblioteca</h2><div class="chips" style="margin-bottom:18px">${["Todas",...CATS].map(c=>`<button class="chip ${c===filt?"on":""}" data-filt="${c}">${c}</button>`).join("")}</div><div class="grid">${list.map(card).join("")||"<p>Nenhum jogo encontrado. Limpe a busca ou escolha outra categoria.</p>"}</div>`}
+function game(id){const g=GID(id);if(!g)return library();const s=S.games[id];
+ app.innerHTML=`<div class="two"><div class="card" style="cursor:default;transform:none">${cover(g).replace('<svg ','<svg style="height:300px" ')}</div><div><span class="tag">${g.cat}</span><h1 style="margin:8px 0">${g.nome}</h1><p>${g.desc}</p><div class="meta"><span>Dificuldade: ${g.dif}</span><span>Tempo: ${g.tempo}</span><span>Melhor: ${s?s.best:0} pts</span><span>Partidas: ${s?s.plays:0}</span></div>
+ <p><b>Objetivo.</b> ${g.obj}</p><p><b>Como jogar.</b> ${g.como}</p><p><b>Controles.</b> ${g.ctrl}</p>${g.mp?'<button class="btn p" data-go="mp/create">CRIAR SALA</button><button class="btn s" data-go="mp/join">ENTRAR EM UMA SALA</button>':'<button class="btn p" data-go="play/'+g.id+'">JOGAR</button>'}<button class="btn s" data-go="library">Voltar</button></div></div>`}
+function play(id){
+ if(id==="treino")return treino();
+ if(GID(id)?.mp){location.hash="#/game/"+id;return}
+ const g=GID(id);if(!g)return library();
+ if(!READY[id]){app.innerHTML=`<div class="panel" style="text-align:center;padding:50px 20px"><h2 style="margin-top:0">${g.nome}</h2><p>Este jogo será entregue na Etapa 2 do desenvolvimento.<br>Enquanto isso, treine com perguntas reais sobre carboidratos.</p><button class="btn p" data-go="play/treino">Treino rápido</button><button class="btn s" data-go="library">Voltar à biblioteca</button></div>`;return}
+ app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">${g.nome}</h2><button class="btn s" id="exit">Voltar à biblioteca</button></div><div id="stage"></div>`;
+ $("#exit").onclick=()=>{if(confirm("Sair da partida? O progresso desta partida será perdido."))location.hash="#/library"};
+ const t0=Date.now();cur=READY[id];
+ cur.mount($("#stage"),{ask,
+  finish:r=>{r.tempo=r.tempo??Math.round((Date.now()-t0)/1000);const n=finish(id,r);results(id,r,n)},exit:()=>location.hash="#/library"})}
+function results(id,r,novas){
+ app.innerHTML=`<div class="panel" style="text-align:center;max-width:560px;margin:30px auto"><h2 style="margin-top:0">Resultado</h2><div class="stats"><div class="stat"><b>${r.pontos}</b>pontos</div><div class="stat"><b>${r.tempo}s</b>tempo</div><div class="stat"><b>${r.erros||0}</b>erros</div></div>${novas.length?`<p>Conquistas novas: ${novas.map(a=>a.n).join(", ")}</p>`:""}<button class="btn p" data-go="play/${id}">Jogar de novo</button><button class="btn s" data-go="library">Voltar à biblioteca</button></div>`}
+function treino(){
+ const qs=shuffle(Q).slice(0,6);let i=0,ok=0;const t0=Date.now();
+ app.innerHTML=`<div class="panel" style="max-width:560px;margin:30px auto;text-align:center"><h2 style="margin-top:0">Treino rápido</h2><p id="pr"></p><button class="btn s" data-go="library">Voltar à biblioteca</button></div>`;
+ (function next(){ $("#pr").textContent=`Pergunta ${i+1} de ${qs.length}`;
+  ask(qs[i],c=>{if(c)ok++;i++;if(i<qs.length)next();else{const r={pontos:ok*100,tempo:Math.round((Date.now()-t0)/1000),erros:qs.length-ok,acertos:ok,total:qs.length};const n=finish("treino",r);results("treino",r,n)}})})()}
+function profile(){
+ const done=SOLO.filter(g=>S.games[g.id]?.done).length,best=Math.max(0,...Object.values(S.games).map(g=>g.best));
+ app.innerHTML=`<div class="panel"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:64px;height:64px;font-size:28px;background:${AV[S.av]}">${S.name[0].toUpperCase()}</div><div><input class="n" id="nm" value="${S.name.replace(/"/g,"&quot;")}" maxlength="16" aria-label="Nome do jogador"><button class="btn p" id="sv">Salvar nome</button></div></div>
+ <p style="margin-bottom:0">Avatar</p><div class="avs">${AV.map((c,i)=>`<button data-av="${i}" class="${i===S.av?"on":""}" style="background:${c}" aria-label="Avatar ${i+1}">${["A","B","C","D","E","F"][i]}</button>`).join("")}</div>
+ <div class="stats"><div class="stat"><b>${S.pts}</b>pontuação total</div><div class="stat"><b>${done}/${SOLO.length}</b>jogos concluídos</div><div class="stat"><b>${best}</b>melhor pontuação</div><div class="stat"><b>${S.q.total?Math.round(S.q.ok/S.q.total*100):0}%</b>acertos</div></div></div>
+ <h2>Conquistas</h2><div class="panel">${ACH.map(a=>`<div class="ach ${S.ach[a.id]?"":"off"}"><div class="ico">${a.n[0]}</div><div><b>${a.n}</b><br><small style="color:var(--mut)">${a.d}</small></div></div>`).join("")}</div>
+ <h2>Histórico de partidas</h2><div class="panel" style="overflow-x:auto">${S.hist.length?`<table><tr><th>Jogo</th><th>Pontos</th><th>Tempo</th><th>Erros</th></tr>${S.hist.slice(0,10).map(h=>`<tr><td>${GID(h.id)?.nome||"Treino rápido"}</td><td>${h.p}</td><td>${h.tempo}s</td><td>${h.e}</td></tr>`).join("")}</table>`:"Nenhuma partida ainda. Escolha um jogo na biblioteca."}</div>`;
+ $("#sv").onclick=()=>{S.name=($("#nm").value.trim()||"Jogador").slice(0,16);save();head();toast("Nome salvo");profile()};}
+document.addEventListener("click",e=>{
+ const go=e.target.closest("[data-go]");if(go){e.stopPropagation();location.hash="#/"+go.dataset.go;return}
+ const f=e.target.closest("[data-filt]");if(f){filt=f.dataset.filt;library();return}
+ const c=e.target.closest("[data-cat]");if(c){filt=c.dataset.cat;location.hash="#/library";if(location.hash==="#/library")library();return}
+ const a=e.target.closest("[data-av]");if(a){S.av=+a.dataset.av;save();head();profile()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))location.hash="#/"+e.target.dataset.go});
+$("#q").addEventListener("input",()=>{if(location.hash!=="#/library")location.hash="#/library";else library()});
+addEventListener("hashchange",route);
+head();route();setTimeout(()=>{$("#load").style.opacity=0;setTimeout(()=>$("#load").remove(),400)},500);
+</script>
+</body>
+</html>
