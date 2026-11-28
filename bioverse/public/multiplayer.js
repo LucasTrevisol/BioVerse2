@@ -60,7 +60,7 @@ const MP = (() => {
 
   function createForm() {
     view = "form";
-    app.innerHTML = panel(`<h2 style="margin-top:0">Criar sala: Batalha de Perguntas</h2>
+    app.innerHTML = panel(`<h2 style="margin-top:0">Criar sala: Quiz Battle</h2>
       <p><label>Máximo de jogadores<br><input class="n" id="mx" type="number" min="2" max="40" value="10"></label></p>
       <p><label>Tipo de partida<br><select class="n" id="pb"><option value="0">Privada (só com o código)</option><option value="1">Pública (aparece na lista)</option></select></label></p>
       <p><label><input type="checkbox" id="tm"> Jogar em equipes (azul e vermelha)</label></p>
