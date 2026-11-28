@@ -16,3 +16,7 @@ Abra http://localhost:3000 em dois navegadores (ou uma aba anônima) para testar
 - server.js: salas, lobby, equipes, Quiz Battle (servidor valida respostas, pontos e tempo)
 - server/questions.js: banco de perguntas do servidor
 - public/: index.html (plataforma) e multiplayer.js (cliente)
+
+## Jogos prontos
+- Laboratório Molecular (individual), Supermercado dos Carboidratos (individual)
+- Quiz Battle (multiplayer), Escape Room: O Código da Glicose (individual e cooperativo)

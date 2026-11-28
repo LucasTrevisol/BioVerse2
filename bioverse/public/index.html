@@ -79,13 +79,15 @@ select.n{background:var(--bg2);border:1px solid var(--line);color:var(--tx);padd
 <script src="multiplayer.js"></script>
 <script src="games/lab.js"></script>
 <script src="games/market.js"></script>
+<script src="games/escape-core.js"></script>
+<script src="games/escape.js"></script>
 <script>
 /* ===== database.js: jogos e perguntas ===== */
 const GAMES=[
 {id:"energy",nome:"Missão: Energia Vital",cat:"Aventura",dif:"Média",tempo:"10 min",cor:["#0e7490","#34d399"],desc:"Plataforma 2D: colete moléculas e responda desafios em 3 fases.",obj:"Atravessar as 3 fases coletando glicose e respondendo desafios sobre carboidratos sem perder todas as vidas.",como:"Corra, pule, evite inimigos e colete moléculas. Objetos especiais abrem perguntas.",ctrl:"Setas ou A/D para mover, espaço para pular. No celular: botões virtuais.",destaque:1},
 {id:"lab",nome:"Laboratório Molecular",cat:"Simulação",dif:"Fácil",tempo:"8 min",cor:["#4c1d95","#2de2e6"],desc:"Analise amostras e classifique cada carboidrato como cientista.",obj:"Identificar a classificação e a função de cada amostra analisada.",como:"Escolha uma amostra, rode a análise e classifique a molécula.",ctrl:"Mouse ou toque."},
 {id:"defense",nome:"Defesa do Organismo",cat:"Estratégia",dif:"Difícil",tempo:"12 min",cor:["#9a3412","#8b5cf6"],desc:"Defesa de torres lúdica sobre energia e estrutura nas células.",obj:"Resistir a 3 ondas posicionando estruturas e liberando melhorias com perguntas.",como:"Gaste recursos para posicionar estruturas. Acertos liberam melhorias.",ctrl:"Mouse ou toque."},
-{id:"escape",nome:"Escape Room: O Código da Glicose",cat:"Quebra-cabeças",dif:"Média",tempo:"10 min",cor:["#1e1b4b","#f59e0b"],desc:"Preso no laboratório: resolva 4 enigmas interligados para sair.",obj:"Descobrir os códigos de cada sala usando pistas científicas.",como:"Explore objetos, junte pistas no inventário e digite os códigos.",ctrl:"Mouse ou toque, teclado para códigos."},
+{id:"escape",multi:1,nome:"Escape Room: O Código da Glicose",cat:"Quebra-cabeças",dif:"Média",tempo:"10 min",cor:["#1e1b4b","#f59e0b"],desc:"Preso no laboratório: resolva 4 enigmas interligados para sair.",obj:"Descobrir os códigos de cada sala usando pistas científicas.",como:"Explore objetos, junte pistas no inventário e digite os códigos.",ctrl:"Mouse ou toque, teclado para códigos."},
 {id:"battle",nome:"Batalha Molecular",cat:"RPG",dif:"Média",tempo:"10 min",cor:["#831843","#8b5cf6"],desc:"RPG por turnos com carboidratos como personagens.",obj:"Vencer inimigos usando habilidades liberadas por respostas corretas.",como:"Escolha ataques; acertar a pergunta libera a habilidade especial.",ctrl:"Mouse ou toque."},
 {id:"market",nome:"Supermercado dos Carboidratos",cat:"Conhecimentos gerais",dif:"Fácil",tempo:"6 min",cor:["#166534","#2de2e6"],desc:"Monte o carrinho certo arrastando alimentos para a lista.",obj:"Separar alimentos ricos em amido, açúcares, lactose e fibras.",como:"Arraste cada alimento ao carrinho que corresponde ao pedido.",ctrl:"Arrastar e soltar com mouse ou toque."},
 {id:"space",nome:"Space Mission: Carbohydrate",cat:"Arcade",dif:"Média",tempo:"10 min",cor:["#0b1437","#8b5cf6"],desc:"Nave espacial, 3 planetas e um chefe com perguntas no caminho.",obj:"Percorrer as 3 fases e derrotar o chefe.",como:"Atire nos inimigos, desvie e responda desafios para melhorar a nave.",ctrl:"Setas e espaço. No celular: botões virtuais."},
@@ -140,9 +142,9 @@ const card=g=>`<article class="card" data-go="game/${g.id}" tabindex="0">${cover
 function head(){$("#hname").textContent=S.name;$("#hpts").textContent=S.pts+" pts";const a=$("#hav");a.style.background=AV[S.av];a.textContent=S.name[0].toUpperCase()}
 function route(){
  if(cur&&cur.unmount){cur.unmount();cur=null}
- const [p,id]=(location.hash.slice(2)||"home").split("/");
+ const [p,id,x]=(location.hash.slice(2)||"home").split("/");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.id==="n-"+p));
- scrollTo(0,0);({home,library,game,play,profile,mp:i=>MP.route(i)}[p]||home)(id);}
+ scrollTo(0,0);({home,library,game,play,profile,mp:(i,y)=>MP.route(i,y)}[p]||home)(id,x);}
 function home(){const f=GAMES.find(g=>g.destaque);
  app.innerHTML=`<section class="hero">${cover(f)}<div class="tx"><span class="tag">${f.cat}</span><span class="tag">Em destaque</span><h1>${f.nome}</h1><p>${f.desc}</p><button class="btn p" data-go="play/${f.id}">JOGAR AGORA</button><button class="btn s" data-go="game/${f.id}">VER DETALHES</button></div></section>
  <h2>Jogos disponíveis</h2><div class="grid">${GAMES.map(card).join("")}</div>
@@ -156,7 +158,7 @@ function library(){
  app.innerHTML=`<h2 style="margin-top:0">Biblioteca</h2><div class="chips" style="margin-bottom:18px">${["Todas",...CATS].map(c=>`<button class="chip ${c===filt?"on":""}" data-filt="${c}">${c}</button>`).join("")}</div><div class="grid">${list.map(card).join("")||"<p>Nenhum jogo encontrado. Limpe a busca ou escolha outra categoria.</p>"}</div>`}
 function game(id){const g=GID(id);if(!g)return library();const s=S.games[id];
  app.innerHTML=`<div class="two"><div class="card" style="cursor:default;transform:none">${cover(g).replace('<svg ','<svg style="height:300px" ')}</div><div><span class="tag">${g.cat}</span><h1 style="margin:8px 0">${g.nome}</h1><p>${g.desc}</p><div class="meta"><span>Dificuldade: ${g.dif}</span><span>Tempo: ${g.tempo}</span><span>Melhor: ${s?s.best:0} pts</span><span>Partidas: ${s?s.plays:0}</span></div>
- <p><b>Objetivo.</b> ${g.obj}</p><p><b>Como jogar.</b> ${g.como}</p><p><b>Controles.</b> ${g.ctrl}</p>${g.mp?'<button class="btn p" data-go="mp/create">CRIAR SALA</button><button class="btn s" data-go="mp/join">ENTRAR EM UMA SALA</button>':'<button class="btn p" data-go="play/'+g.id+'">JOGAR</button>'}<button class="btn s" data-go="library">Voltar</button></div></div>`}
+ <p><b>Objetivo.</b> ${g.obj}</p><p><b>Como jogar.</b> ${g.como}</p><p><b>Controles.</b> ${g.ctrl}</p>${g.mp?'':'<button class="btn p" data-go="play/'+g.id+'">'+(g.multi?'JOGAR SOZINHO':'JOGAR')+'</button>'}${g.mp||g.multi?'<button class="btn '+(g.mp?'p':'s')+'" data-go="mp/create/'+g.id+'">CRIAR SALA</button><button class="btn s" data-go="mp/join">ENTRAR EM UMA SALA</button>':''}<button class="btn s" data-go="library">Voltar</button></div></div>`}
 function play(id){
  if(id==="treino")return treino();
  if(GID(id)?.mp){location.hash="#/game/"+id;return}

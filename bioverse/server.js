@@ -1,6 +1,7 @@
 const express = require("express"), http = require("http"), path = require("path");
 const { Server } = require("socket.io");
 const QS = require("./server/questions");
+const ESC = require("./public/games/escape-core");
 
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
@@ -19,9 +20,9 @@ const plist = r => [...r.players.values()];
 const active = r => plist(r).filter(p => p.conn);
 
 // Estado enviado aos clientes (nunca inclui respostas corretas)
-const view = r => ({ code: r.code, host: r.host, max: r.max, pub: r.pub, teams: r.teams, state: r.state,
+const view = r => ({ game: r.game, code: r.code, host: r.host, max: r.max, pub: r.pub, teams: r.teams, state: r.state,
   players: plist(r).map(p => ({ id: p.id, name: p.name, av: p.av, ready: p.ready, team: p.team, score: p.score, ok: p.ok, conn: p.conn })) });
-const sync = r => io.to(r.code).emit("room:update", view(r));
+const sync = r => { io.to(r.code).emit("room:update", view(r)); if (r.game === "escape" && r.state === "playing") escSync(r); };
 const ranking = r => plist(r).sort((a, b) => b.score - a.score || a.time - b.time)
   .map(p => ({ id: p.id, name: p.name, av: p.av, team: p.team, score: p.score, ok: p.ok, time: Math.round(p.time / 1000), conn: p.conn }));
 const teamScores = r => r.teams ? TEAMS.map(t => ({ team: t, score: plist(r).filter(p => p.team === t).reduce((s, p) => s + p.score, 0) })) : null;
@@ -40,7 +41,7 @@ function drop(r, p) {
   if (!r.players.size) return close(r);
   if (r.host === p.id) r.host = (active(r)[0] || plist(r)[0]).id; // anfitrião saiu: passa o comando
   sync(r);
-  if (r.state === "playing") checkAll(r);
+  if (r.state === "playing" && r.game === "quiz") checkAll(r);
 }
 
 function nextQ(r) {
@@ -82,6 +83,23 @@ function end(r) {
   sync(r);
 }
 
+// ---- Escape Room cooperativa ----
+const escOrder = r => active(r).map(p => ({ id: p.id, name: p.name }));
+function escSync(r) {
+  if (!r.es) return;
+  io.to(r.code).emit("escape:state", { s: r.es, order: escOrder(r), endsAt: r.es.t0 + ESC.LIMIT_MS, serverNow: Date.now() });
+}
+function escEnd(r, escaped) {
+  if (r.state !== "playing" || !r.es) return;
+  clearTimeout(r.timer);
+  const tempo = Math.round((Date.now() - r.es.t0) / 1000), solved = Math.min(r.es.room, ESC.ROOMS.length);
+  r.state = "done";
+  r.endData = { escaped, solved, total: ESC.ROOMS.length, pontos: escaped ? ESC.score(r.es, tempo) : solved * 100,
+    tempo, erros: r.es.errs, dicas: r.es.hints, players: plist(r).map(p => p.name), fim: r.es.msg ? r.es.msg.text : "" };
+  io.to(r.code).emit("escape:end", r.endData);
+  sync(r);
+}
+
 io.on("connection", sock => {
   const A = f => typeof f === "function" ? f : () => {};
   const me = () => {
@@ -98,7 +116,7 @@ io.on("connection", sock => {
     cb = A(cb); d = d || {};
     if (!validPid(d.pid)) return cb({ ok: false, error: "Identificação inválida." });
     leaveCur();
-    const r = { code: mkCode(), host: d.pid, max: Math.max(2, Math.min(40, (d.max | 0) || 10)), pub: !!d.pub, teams: !!d.teams,
+    const r = { code: mkCode(), host: d.pid, max: Math.max(2, Math.min(40, (d.max | 0) || 10)), pub: !!d.pub, game: d.game === "escape" ? "escape" : "quiz", teams: d.game !== "escape" && !!d.teams,
       state: "lobby", players: new Map(), qs: [], i: -1, timer: null, phase: null };
     const p = newP(d);
     if (r.teams) p.team = TEAMS[0];
@@ -138,7 +156,7 @@ io.on("connection", sock => {
     if (r.state === "playing") {
       if (r.phase === "q") sock.emit("game:question", { ...r.cur, serverNow: Date.now(), answered: p.ans !== null && p.ans >= 0 ? p.ans : null });
       else if (r.rev) sock.emit("game:reveal", r.rev);
-    } else if (r.state === "done" && r.endData) sock.emit("game:end", r.endData);
+    } else if (r.state === "done" && r.endData) sock.emit(r.game === "escape" ? "escape:end" : "game:end", r.endData);
   });
 
   sock.on("room:ready", v => { const { r, p } = me(); if (r && r.state === "lobby") { p.ready = !!v; sync(r); } });
@@ -152,6 +170,11 @@ io.on("connection", sock => {
     if (wait.length) return cb({ ok: false, error: "Aguardando " + wait.length + " jogador(es) ficarem prontos." });
     if (r.teams && new Set(active(r).map(x => x.team)).size < 2) return cb({ ok: false, error: "Cada equipe precisa de pelo menos um jogador." });
     r.players.forEach(x => { x.score = 0; x.ok = 0; x.time = 0; x.ans = null; });
+    if (r.game === "escape") {
+      r.state = "playing"; r.es = ESC.init(Date.now()); r.endData = null;
+      r.timer = setTimeout(() => escEnd(r, false), ESC.LIMIT_MS);
+      cb({ ok: true }); sync(r); return;
+    }
     r.qs = shuffle(QS).slice(0, N_Q).map(q => { const o = shuffle([q[1], ...q[2]]); return { t: q[0], o, c: o.indexOf(q[1]), e: q[3] }; });
     r.state = "playing"; r.i = -1; r.rev = null; r.endData = null;
     sync(r); cb({ ok: true }); nextQ(r);
@@ -177,21 +200,41 @@ io.on("connection", sock => {
     cb = A(cb); const { r, p } = me();
     if (!r || r.host !== p.id || r.state !== "done") return cb({ ok: false });
     clearTimeout(r.timer);
-    r.state = "lobby"; r.phase = null;
+    r.state = "lobby"; r.phase = null; r.es = null; r.endData = null;
     r.players.forEach(x => { x.score = 0; x.ok = 0; x.time = 0; x.ready = false; });
     sync(r); cb({ ok: true });
   });
 
+  const escCtx = cb => { cb = A(cb); const { r, p } = me(); return (r && p && r.state === "playing" && r.es) ? { cb, r, p } : { cb }; };
+  sock.on("escape:inspect", (d, cb) => {
+    const c = escCtx(cb); if (!c.r) return c.cb({ ok: false });
+    const o = d && d.o; if (!Number.isInteger(o)) return c.cb({ ok: false });
+    const own = ESC.owner(escOrder(c.r).map(x => x.id), o);
+    if (own && own !== c.p.id) return c.cb({ ok: false, error: "Este objeto está com outro jogador." });
+    const res = ESC.inspect(c.r.es, o); c.cb(res); escSync(c.r);
+  });
+  sock.on("escape:code", (d, cb) => {
+    const c = escCtx(cb); if (!c.r) return c.cb({ ok: false });
+    const v = d && d.v; if (typeof v !== "string" || v.length > 12) return c.cb({ ok: false, error: "Código inválido." });
+    if (Date.now() - (c.p.lastTry || 0) < 700) return c.cb({ ok: false, error: "Aguarde um instante antes de tentar de novo." });
+    c.p.lastTry = Date.now();
+    const res = ESC.submit(c.r.es, v, c.p.name); c.cb({ ok: res.ok });
+    if (res.done) escEnd(c.r, true); else escSync(c.r);
+  });
+  sock.on("escape:hint", (_, cb) => {
+    const c = escCtx(cb); if (!c.r) return c.cb({ ok: false });
+    const res = ESC.hint(c.r.es); c.cb(res); escSync(c.r);
+  });
   sock.on("room:leave", leaveCur);
   sock.on("room:list", (_, cb) => A(cb)([...ROOMS.values()].filter(r => r.pub && r.state === "lobby" && r.players.size < r.max)
-    .map(r => ({ code: r.code, count: r.players.size, max: r.max, teams: r.teams, host: (r.players.get(r.host) || {}).name }))));
+    .map(r => ({ code: r.code, count: r.players.size, max: r.max, teams: r.teams, game: r.game, host: (r.players.get(r.host) || {}).name }))));
 
   sock.on("disconnect", () => {
     const { r, p } = me();
     if (!p || p.sid !== sock.id) return;
     p.conn = false; sync(r);
     p.grace = setTimeout(() => drop(r, p), GRACE_MS); // reconexão permitida por 20 s
-    if (r.state === "playing") checkAll(r);
+    if (r.state === "playing" && r.game === "quiz") checkAll(r);
   });
 });
 

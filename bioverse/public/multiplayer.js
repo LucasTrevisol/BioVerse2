@@ -12,6 +12,7 @@ const MP = (() => {
     return p;
   })();
   const panel = h => `<div class="panel" style="max-width:600px;margin:24px auto">${h}</div>`;
+  const GN = { quiz: "Quiz Battle", escape: "Escape Room: O Código da Glicose" };
   const teamName = t => t === "azul" ? "Equipe azul" : "Equipe vermelha";
   const teamsHtml = t => `<p><b>${t.map(x => teamName(x.team) + ": " + x.score).join(" x ")}</b></p>`;
   const sorted = () => [...room.players].sort((a, b) => b.score - a.score);
@@ -42,38 +43,41 @@ const MP = (() => {
     sock.on("game:progress", p => { const e = document.getElementById("pg"); if (e) e.textContent = p.answered + "/" + p.total + " responderam"; });
     sock.on("game:reveal", showRev);
     sock.on("game:end", showEnd);
+    sock.on("escape:state", showEsc);
+    sock.on("escape:end", showEscEnd);
   }
   function leave() {
     clearInterval(tick);
+    if (window.BV_GAMES && BV_GAMES.escape) BV_GAMES.escape.stop();
     if (room && sock) sock.emit("room:leave");
     room = null; view = ""; rank = [];
   }
-  function route(id) {
+  function route(id, gx) {
     cur = { unmount: leave };
     app.innerHTML = panel("<p>Conectando ao servidor…</p>");
-    connect().then(() => id === "join" ? joinForm() : createForm(), unavailable);
+    connect().then(() => id === "join" ? joinForm() : createForm(gx === "escape" ? "escape" : "quiz"), unavailable);
   }
   function unavailable() {
     view = "off";
     app.innerHTML = panel(`<h2 style="margin-top:0">Multiplayer indisponível</h2><p>Não foi possível conectar ao servidor do BIOVERSE. Verifique sua internet ou avise o professor. O modo individual continua funcionando normalmente.</p><button class="btn p" data-go="library">Voltar à biblioteca</button>`);
   }
 
-  function createForm() {
+  function createForm(gm) {
     view = "form";
-    app.innerHTML = panel(`<h2 style="margin-top:0">Criar sala: Quiz Battle</h2>
+    app.innerHTML = panel(`<h2 style="margin-top:0">Criar sala: ${GN[gm]}</h2>
       <p><label>Máximo de jogadores<br><input class="n" id="mx" type="number" min="2" max="40" value="10"></label></p>
       <p><label>Tipo de partida<br><select class="n" id="pb"><option value="0">Privada (só com o código)</option><option value="1">Pública (aparece na lista)</option></select></label></p>
-      <p><label><input type="checkbox" id="tm"> Jogar em equipes (azul e vermelha)</label></p>
-      <button class="btn p" id="mk">Criar sala</button><button class="btn s" data-go="game/quiz">Voltar</button>`);
+      ${gm === "quiz" ? '<p><label><input type="checkbox" id="tm"> Jogar em equipes (azul e vermelha)</label></p>' : '<p class="mut">Modo cooperativo: todos jogam juntos para escapar em até 15 minutos.</p>'}
+      <button class="btn p" id="mk">Criar sala</button><button class="btn s" data-go="game/${gm}">Voltar</button>`);
     $("#mk").onclick = () => sock.emit("room:create",
-      { pid, name: S.name, av: S.av, max: +$("#mx").value, pub: $("#pb").value === "1", teams: $("#tm").checked },
+      { pid, name: S.name, av: S.av, max: +$("#mx").value, pub: $("#pb").value === "1", teams: !!$("#tm") && $("#tm").checked, game: gm },
       r => { if (!r.ok) return toast(r.error); room = r.room; lobby(); });
   }
   function joinForm() {
     view = "form";
     app.innerHTML = panel(`<h2 style="margin-top:0">Entrar em uma sala</h2>
       <p><input class="n" id="cd" maxlength="5" placeholder="Código" style="text-transform:uppercase;letter-spacing:4px;width:140px"><input class="n" id="nm" maxlength="16" value="${esc(S.name)}" aria-label="Apelido"></p>
-      <button class="btn p" id="go">Entrar</button><button class="btn s" data-go="game/quiz">Voltar</button>
+      <button class="btn p" id="go">Entrar</button><button class="btn s" data-go="library">Voltar</button>
       <h3>Salas públicas</h3><div id="pl">Buscando…</div>`);
     const doJoin = c => sock.emit("room:join", { pid, code: c, name: $("#nm").value, av: S.av }, r => {
       if (!r.ok) return toast(r.error);
@@ -84,7 +88,7 @@ const MP = (() => {
     $("#go").onclick = () => doJoin($("#cd").value);
     sock.emit("room:list", null, l => {
       const e = $("#pl"); if (!e) return;
-      e.innerHTML = l.length ? l.map(x => `<div class="pl"><b>${esc(x.code)}</b><span class="mut">${esc(x.host || "")}, ${x.count}/${x.max}${x.teams ? ", equipes" : ""}</span><button class="btn s" style="margin-left:auto" data-j="${esc(x.code)}">Entrar</button></div>`).join("")
+      e.innerHTML = l.length ? l.map(x => `<div class="pl"><b>${esc(x.code)}</b><span class="mut">${esc(GN[x.game] || "")}, ${esc(x.host || "")}, ${x.count}/${x.max}${x.teams ? ", equipes" : ""}</span><button class="btn s" style="margin-left:auto" data-j="${esc(x.code)}">Entrar</button></div>`).join("")
         : "<p class='mut'>Nenhuma sala pública aberta.</p>";
       e.querySelectorAll("[data-j]").forEach(b => b.onclick = () => doJoin(b.dataset.j));
     });
@@ -93,7 +97,7 @@ const MP = (() => {
   function lobby() {
     view = "lobby"; saved = false; clearInterval(tick);
     const r = room, host = r.host === pid, m = r.players.find(p => p.id === pid) || {};
-    app.innerHTML = panel(`<div style="text-align:center"><small class="mut">Código da sala</small>
+    app.innerHTML = panel(`<div style="text-align:center"><b>${esc(GN[r.game] || "")}</b><br><small class="mut">Código da sala</small>
       <div style="font-size:48px;font-weight:800;letter-spacing:8px;color:var(--cy)">${esc(r.code)}</div>
       <button class="btn s" id="cp">Copiar código</button>
       <p class="mut">${r.pub ? "Sala pública" : "Sala privada"}, ${r.players.length}/${r.max} jogadores</p></div>
@@ -106,7 +110,7 @@ const MP = (() => {
     const st = $("#st"); if (st) st.onclick = () => sock.emit("room:start", null, x => { if (!x.ok) toast(x.error); });
     const rd = $("#rd"); if (rd) rd.onclick = () => sock.emit("room:ready", !m.ready);
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => sock.emit("room:team", b.dataset.t));
-    $("#lv").onclick = () => { leave(); location.hash = "#/game/quiz"; };
+    $("#lv").onclick = () => { leave(); location.hash = "#/game/" + (r.game || "quiz"); };
   }
 
   function showQ(q) {
@@ -143,6 +147,23 @@ const MP = (() => {
     app.innerHTML = panel(`<h2 style="margin-top:0">Fim da partida</h2><p><b>Vencedor:</b> ${esc(d.winner)}</p>${d.teams ? teamsHtml(d.teams) : ""}
       <div style="overflow-x:auto"><table><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Acertos</th><th>Tempo</th></tr>
       ${d.ranking.map((p, i) => `<tr${p.id === pid ? ' style="color:var(--cy)"' : ""}><td>${i + 1}</td><td>${esc(p.name)}${p.team ? " (" + p.team + ")" : ""}</td><td>${p.score}</td><td>${p.ok}/${d.total}</td><td>${p.time}s</td></tr>`).join("")}</table></div>
+      <div style="margin-top:16px">${host ? '<button class="btn p" id="rm">Revanche</button>' : '<small class="mut">Aguardando o anfitrião para a revanche.</small> '}<button class="btn s" id="bk">Voltar à biblioteca</button></div>`);
+    const rm = $("#rm"); if (rm) rm.onclick = () => sock.emit("room:rematch", null, x => { if (!x.ok) toast("Não foi possível iniciar a revanche."); });
+    $("#bk").onclick = () => { leave(); location.hash = "#/library"; };
+  }
+  function showEsc(d) {
+    view = "game"; off = d.serverNow - Date.now();
+    const ack = r => { if (r && !r.ok && r.error) toast(r.error); };
+    BV_GAMES.escape.ui(app, d.s, { order: d.order, me: pid, clock: () => "Tempo restante: " + BV_GAMES.escape.fmt(d.endsAt - (Date.now() + off)),
+      onInspect: o => sock.emit("escape:inspect", { o }, ack), onSubmit: v => sock.emit("escape:code", { v }, ack), onHint: () => sock.emit("escape:hint", null, ack) });
+  }
+  function showEscEnd(d) {
+    view = "end"; BV_GAMES.escape.stop();
+    const host = room && room.host === pid;
+    if (!saved) { saved = true; finish("escape", { pontos: d.pontos, tempo: d.tempo, erros: d.erros, acertos: d.solved, total: d.solved + d.erros, completo: d.escaped }); }
+    app.innerHTML = panel(`<h2 style="margin-top:0">${d.escaped ? "Vocês escaparam!" : "O tempo acabou"}</h2><p>${esc(d.fim)}</p>
+      <p><b>Pontos:</b> ${d.pontos} &nbsp; <b>Salas:</b> ${d.solved}/${d.total} &nbsp; <b>Tempo:</b> ${d.tempo}s &nbsp; <b>Erros:</b> ${d.erros} &nbsp; <b>Dicas:</b> ${d.dicas}</p>
+      <p class="mut">Equipe: ${d.players.map(esc).join(", ")}</p>
       <div style="margin-top:16px">${host ? '<button class="btn p" id="rm">Revanche</button>' : '<small class="mut">Aguardando o anfitrião para a revanche.</small> '}<button class="btn s" id="bk">Voltar à biblioteca</button></div>`);
     const rm = $("#rm"); if (rm) rm.onclick = () => sock.emit("room:rematch", null, x => { if (!x.ok) toast("Não foi possível iniciar a revanche."); });
     $("#bk").onclick = () => { leave(); location.hash = "#/library"; };
