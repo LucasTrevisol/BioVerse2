@@ -12,19 +12,12 @@
 .mb{background:#e2e8f01f;border:1px solid #e2e8f055;color:#fff;border-radius:12px;padding:12px 22px;font-weight:700;transition:transform .15s,background .15s,box-shadow .15s}
 .mb:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--acc) 45%,transparent)}.mb.sm{padding:8px 16px;font-size:14px}
 .fsb{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;display:flex;gap:10px;align-items:center;background:#0b1220ee;border:1px solid #93c5fd88;border-radius:14px;padding:10px 14px;font-size:14px;max-width:94vw}
-.mut{color:#94a3b8}
+.stage .mut{color:#94a3b8}
 /* ===== Menus exclusivos ===== */
 .menu{position:absolute;inset:0;overflow:hidden}.menu-bg{position:absolute;inset:0}.menu-bg svg{width:100%;height:100%}
 .menu-ui{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:64px 6vw 6vh}
 .logo{margin:0;line-height:1.05}.sub{margin:10px 0 0;max-width:460px}.mbtns{display:flex;gap:12px}
 .fore{position:absolute;z-index:1}
-/* 1. Energia Vital: pixel art */
-.m-energia-vital .menu-ui{justify-content:space-between}.m-energia-vital .logo{font-family:"Press Start 2P",monospace;font-size:clamp(20px,4.4vw,48px);color:#fde68a;text-shadow:4px 4px 0 #78350f,0 0 24px #facc15aa;line-height:1.35}
-.m-energia-vital .sub{font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.3vw,12px);line-height:1.8;color:#e2e8f0}
-.m-energia-vital .mbtns{flex-direction:column;align-items:flex-start;width:min(300px,70vw)}
-.m-energia-vital .mb{width:100%;text-align:left;font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.5vw,13px);border-radius:0;background:#14532d;border:4px solid #bbf7d0;box-shadow:6px 6px 0 #052e16;padding:12px 14px}
-.m-energia-vital .mb:hover{background:#15803d;transform:translate(-2px,-2px);box-shadow:8px 8px 0 #052e16}
-.m-energia-vital .fore{right:10vw;bottom:15vh;height:44vh;animation:bob 1.4s steps(2) infinite}
 /* 2. Laboratório: holográfico */
 .m-laboratorio-molecular .menu-ui{align-items:flex-end;text-align:right;justify-content:space-between}
 .m-laboratorio-molecular .logo{font-family:Orbitron,sans-serif;font-weight:600;font-size:clamp(24px,4.6vw,54px);letter-spacing:6px;color:#67e8f9;text-shadow:0 0 30px #22d3eeaa}
@@ -32,28 +25,9 @@
 .m-laboratorio-molecular .mbtns{flex-direction:column;width:min(340px,80vw)}
 .m-laboratorio-molecular .mb{font-family:Orbitron,sans-serif;letter-spacing:2px;font-size:13px;background:#0891b21f;border:1px solid #22d3ee;color:#cffafe;border-radius:4px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 20px #22d3ee22}
 .m-laboratorio-molecular .mb:hover{background:#06b6d455;box-shadow:inset 0 0 26px #22d3ee66}
-/* 3. Defesa: faixa de comando inferior */
-.m-defesa-organismo .menu-ui{align-items:center;text-align:center;justify-content:space-between}
-.m-defesa-organismo .logo{font-size:clamp(30px,6vw,72px);font-weight:800;text-transform:uppercase;letter-spacing:3px;color:#fff;text-shadow:0 6px 0 #9a3412,0 0 40px #fb923c99;background:linear-gradient(90deg,transparent,#7c2d1288,transparent);padding:6px 40px}
-.m-defesa-organismo .sub{color:#fed7aa}.m-defesa-organismo .mbtns{flex-wrap:wrap;justify-content:center}
-.m-defesa-organismo .mb{min-width:190px;font-weight:800;letter-spacing:1px;background:linear-gradient(180deg,#c2410c,#7c2d12);border:2px solid #fdba74;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);padding:14px 22px 26px}
-.m-defesa-organismo .mb:hover{background:linear-gradient(180deg,#ea580c,#9a3412)}
-/* 4. Batalha: janela de comandos RPG */
-.m-batalha-molecular .menu-ui{align-items:center;text-align:center;justify-content:space-between}
-.m-batalha-molecular .logo{font-size:clamp(28px,6vw,70px);font-weight:800;font-style:italic;background:linear-gradient(180deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4c1d95) drop-shadow(0 0 24px #a78bfa)}
-.m-batalha-molecular .sub{color:#ddd6fe}.m-batalha-molecular .mbtns{background:#1e1b4bdd;border:3px solid #ddd6fe;border-radius:14px;padding:14px;flex-wrap:wrap;justify-content:center;box-shadow:0 0 0 4px #4c1d95}
-.m-batalha-molecular .mb{background:none;border:none;font-weight:700;letter-spacing:1px;padding:10px 18px}.m-batalha-molecular .mb:hover{background:#a78bfa33;transform:none}.m-batalha-molecular .mb:hover::before{content:"▶ ";color:#fde047}
-/* 5. Space Mission: neon */
-.m-space-mission .menu-ui{align-items:center;text-align:center;justify-content:center;gap:10px}
-.m-space-mission .logo{font-family:Orbitron,sans-serif;font-weight:800;font-size:clamp(26px,5.4vw,66px);letter-spacing:4px;color:#fff;text-shadow:0 0 12px #818cf8,0 0 36px #6366f1,0 0 70px #c026d3}
-.m-space-mission .sub{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:3px;color:#c7d2fe;text-transform:uppercase}
-.m-space-mission .mbtns{flex-direction:column;width:min(300px,80vw);margin-top:16px}
-.m-space-mission .mb{font-family:Orbitron,sans-serif;letter-spacing:3px;font-size:13px;background:#0b143788;border:2px solid #818cf8;border-radius:30px;box-shadow:0 0 14px #818cf8aa,inset 0 0 12px #818cf855}
-.m-space-mission .mb:hover{box-shadow:0 0 26px #c026d3,inset 0 0 18px #c026d366;border-color:#e879f9}
 /* ===== Demonstrações ===== */
 .demo{position:absolute;inset:0;display:grid;place-items:center;padding:52px 8px 8px}
 .cv-wrap{display:grid;place-items:center;width:100%;height:100%}.cv-wrap canvas{width:min(100%,calc((100dvh - 64px) * 1.7778));aspect-ratio:16/9;background:#000;border-radius:10px;touch-action:none}
-.d-energia-vital canvas{image-rendering:pixelated}
 .hud{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:14px;background:#000a;border:1px solid #e2e8f033;border-radius:10px;padding:6px 12px;font-size:14px;z-index:5;pointer-events:none}
 .touch{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;padding:0 18px;z-index:6;pointer-events:none}.touch>*{pointer-events:auto;display:flex;gap:12px}
 .touch button{width:64px;height:64px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff66;font-size:24px;color:#fff;touch-action:none}
@@ -70,16 +44,6 @@
 .holo{background:#0891b21a;border:1px solid #22d3ee88;border-radius:16px;padding:18px;overflow:auto;box-shadow:inset 0 0 40px #22d3ee22;font-family:Outfit,sans-serif}
 .holo h3{font-family:Orbitron,sans-serif;letter-spacing:2px;color:#67e8f9;margin:0 0 8px}.holo table{width:100%;border-collapse:collapse;font-size:14px}.holo td{padding:6px 4px;border-bottom:1px solid #22d3ee33}.holo td:first-child{color:#7dd3fc;width:34%}
 .prog{height:8px;background:#0b1b34;border-radius:8px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width 1.4s linear}
-/* batalha */
-.d-batalha-molecular{background:radial-gradient(900px 500px at 50% 80%,#4c1d95aa,#0f0a1f);padding:60px 12px 12px}
-.bt{width:min(920px,100%);display:grid;gap:12px}.bt .arena{display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:center}
-.bcard{background:#1e1b4bcc;border:2px solid #ddd6fe44;border-radius:16px;padding:12px;text-align:center}.bcard.act{border-color:#fde047;box-shadow:0 0 26px #a78bfa88}
-.bcard svg{width:min(150px,28vw);height:auto;animation:bob 2s ease-in-out infinite}.hp{height:10px;background:#0f0a1f;border-radius:8px;overflow:hidden;margin:6px 0}.hp i{display:block;height:100%;background:linear-gradient(90deg,#f87171,#34d399);transition:width .4s}
-.en{display:flex;gap:4px;justify-content:center}.en u{width:14px;height:8px;border-radius:3px;background:#0f0a1f}.en u.on{background:#22d3ee}
-.btlog{background:#0f0a1fcc;border:1px solid #ddd6fe44;border-radius:12px;padding:10px 14px;min-height:78px;font-size:14px;font-family:Outfit,sans-serif}.btlog p{margin:3px 0}
-.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .mb[disabled]{opacity:.4;cursor:not-allowed;transform:none}
-/* defesa e demais */
-.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px}
 /* ===== Animações das cenas ===== */
 .float{animation:fl 4.5s ease-in-out infinite}.f2{animation-delay:-1.6s}.f3{animation-delay:-3s}@keyframes fl{50%{transform:translateY(-18px)}}
 .twk{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}

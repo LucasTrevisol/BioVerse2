@@ -9,7 +9,7 @@ BV.profile = (() => {
   const save = () => { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} };
   const ACH = [
     { id: "first", n: "Primeiro contato", d: "Abra uma demonstração.", f: () => Object.keys(s.vis).length >= 1 },
-    { id: "explorer", n: "Explorador do BIOVERSE", d: "Abra as 5 demonstrações.", f: () => Object.keys(s.vis).length >= 5 },
+    { id: "explorer", n: "Explorador do BIOVERSE", d: "Abra todas as demonstrações.", f: () => Object.keys(s.vis).length >= BV.GAMES.length },
     { id: "fs", n: "Modo imersivo", d: "Entre em tela cheia em um jogo.", f: () => s.fs },
     { id: "collector", n: "Colecionador", d: "Alcance 300 pontos demonstrativos.", f: () => s.pts >= 300 }
   ];
