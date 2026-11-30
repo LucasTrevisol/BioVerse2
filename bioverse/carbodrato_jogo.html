@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbodrato — O desafio da energia</title>
+<style>
+:root{
+  --bg:#F8FAFC; --white:#FFFFFF; --pale:#DCEAFE;
+  --blue:#5286C8; --navy:#263B55; --muted:#64748B;
+  --line:#E5EDF6; --green:#23845B; --red:#C65A65;
+  --shadow:0 12px 32px rgba(38,59,85,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #9FC5F2;outline-offset:3px}
+.app{max-width:1050px;margin:auto;padding:28px 22px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:44px}
+.brand{font-weight:850;font-size:1.35rem;letter-spacing:-.7px}
+.brand span{color:var(--blue)}
+.tag{font-size:.72rem;font-weight:750;letter-spacing:.1em;color:var(--blue);background:var(--pale);padding:8px 12px;border-radius:99px}
+.screen{display:none}.screen.active{display:block}
+.hero{max-width:700px;margin:0 auto 32px;text-align:center}
+.eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(2.3rem,6vw,4.3rem);line-height:1.03;letter-spacing:-.055em;margin:13px 0;color:var(--navy)}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.04em;margin:8px 0}
+.subtitle{color:var(--muted);font-size:1.06rem;line-height:1.65}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:28px auto}
+.mode{padding:25px;text-align:left;border:1px solid var(--line);background:white;border-radius:18px;color:var(--navy);transition:.18s}
+.mode:hover{transform:translateY(-3px);border-color:#B9D3F1;box-shadow:var(--shadow)}
+.mode .icon{width:48px;height:48px;border-radius:14px;background:var(--pale);display:grid;place-items:center;color:var(--blue);font-size:1.5rem;margin-bottom:18px}
+.mode strong{display:block;font-size:1.08rem;margin-bottom:6px}
+.mode small{color:var(--muted);line-height:1.5}
+.primary,.secondary{border:0;border-radius:12px;padding:13px 20px;font-weight:750;transition:.15s}
+.primary{background:var(--blue);color:white;box-shadow:0 5px 12px rgba(82,134,200,.18)}
+.primary:hover{background:#4277BA;transform:translateY(-1px)}
+.secondary{background:var(--pale);color:var(--navy)}
+.secondary:hover{background:#C9DDF8}
+.center{text-align:center}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hint{font-size:.86rem;color:var(--muted);text-align:center;margin-top:18px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.back{border:0;background:transparent;color:var(--muted);font-weight:700;padding:8px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:.85rem;color:var(--muted)}
+.stat b{color:var(--navy);margin-left:4px}
+.progress{height:7px;background:#E8EFF8;border-radius:99px;overflow:hidden;margin:18px 0 26px}
+.progress>div{height:100%;background:var(--blue);width:0;transition:width .25s}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:760px;margin:25px auto}
+.memory-card{border:1px solid #D5E3F4;background:white;border-radius:16px;min-height:130px;padding:12px;color:var(--navy);box-shadow:0 4px 12px rgba(38,59,85,.04);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:750;line-height:1.35;transition:.2s;overflow-wrap:anywhere}
+.memory-card .front{font-size:2rem;color:var(--blue)}
+.memory-card.flipped{background:var(--pale);border-color:#AFCBED}
+.memory-card.matched{background:#EDF8F2;border-color:#B9E0CA;color:#276A4A;cursor:default}
+.memory-card:disabled{cursor:default}
+.question-card{max-width:760px;margin:24px auto;padding:clamp(20px,4vw,34px)}
+.q-number{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.1em}
+.question{font-size:clamp(1.2rem,3vw,1.65rem);font-weight:750;line-height:1.4;margin:12px 0 22px}
+.answers{display:grid;gap:11px}
+.answer{width:100%;text-align:left;padding:15px 17px;border:1px solid var(--line);background:white;border-radius:13px;color:var(--navy);font-weight:600;display:flex;gap:12px;align-items:center}
+.answer:hover:not(:disabled){border-color:#9CBDE6;background:#F7FAFE}
+.answer .letter{width:29px;height:29px;border-radius:9px;background:var(--pale);display:grid;place-items:center;color:var(--blue);font-weight:800;flex-shrink:0}
+.answer.correct{background:#EDF8F2;border-color:#9BD1B1}
+.answer.wrong{background:#FFF1F1;border-color:#E6B4B8}
+.feedback{padding:14px 16px;border-radius:12px;margin-top:16px;line-height:1.5;display:none}
+.feedback.show{display:block}.feedback.good{background:#EDF8F2;color:#276A4A}.feedback.bad{background:#FFF1F1;color:#98434B}
+.explain{font-size:.92rem;margin-top:5px}
+.end-card{max-width:600px;margin:30px auto;padding:35px;text-align:center}
+.score-big{font-size:3.4rem;font-weight:850;color:var(--blue);letter-spacing:-.06em}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--blue)}
+footer{text-align:center;color:#94A3B8;font-size:.8rem;margin-top:45px}
+@media(max-width:650px){
+ .app{padding:20px 15px 36px}header{margin-bottom:30px}
+ .menu-grid{grid-template-columns:1fr}.memory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .memory-card{min-height:105px;font-size:.85rem;padding:8px}
+ .topline{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">Carbo<span>drato.</span></div><div class="tag">BIOLOGIA • 3º ANO</div></header>
+
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="eyebrow">Aprenda jogando</div>
+  <h1>O desafio<br>da energia.</h1>
+  <p class="subtitle">Descubra o mundo dos carboidratos, combine conceitos e teste seus conhecimentos.</p>
+ </div>
+ <div class="menu-grid">
+  <button class="mode" onclick="startMemory()"><div class="icon">▦</div><strong>Jogo da memória</strong><small>Encontre os pares entre carboidratos, classificações, funções e alimentos.</small></button>
+  <button class="mode" onclick="startQuiz()"><div class="icon">✎</div><strong>Perguntas e respostas</strong><small>Responda ao quiz e veja quantos pontos consegue conquistar.</small></button>
+  <button class="mode" onclick="startRapid()"><div class="icon">◷</div><strong>Desafio relâmpago</strong><small>10 segundos por pergunta. Pense rápido e marque pontos extras.</small></button>
+  <button class="mode" onclick="showRules()"><div class="icon">ⓘ</div><strong>Como jogar</strong><small>Veja as regras e a pontuação dos desafios.</small></button>
+ </div>
+ <p class="hint">Escolha um modo para começar. Boa sorte!</p>
+</section>
+
+<section id="rules" class="screen">
+ <div class="topline"><button class="back" onclick="goHome()">← Voltar ao menu</button></div>
+ <div class="panel question-card">
+  <div class="eyebrow">Como jogar</div><h2>Regras do desafio</h2>
+  <p class="subtitle"><b>Jogo da memória:</b> vire duas cartas por vez e encontre as associações corretas. Cada par vale 100 pontos.</p>
+  <p class="subtitle"><b>Quiz:</b> responda às 15 perguntas. Cada acerto vale 100 pontos. Depois de responder, leia a explicação.</p>
+  <p class="subtitle"><b>Desafio relâmpago:</b> responda às perguntas antes que o tempo de 10 segundos termine. Cada acerto vale 150 pontos.</p>
+  <p class="subtitle">O conteúdo aborda monossacarídeos, dissacarídeos, polissacarídeos, fontes alimentares e funções energéticas e estruturais.</p>
+ </div>
+</section>
+
+<section id="memory" class="screen">
+ <div class="topline"><button class="back" onclick="goHome()">← Menu</button><div class="stats"><div class="stat">Pares <b id="pairs">0/6</b></div><div class="stat">Pontos <b id="memScore">0</b></div><div class="stat">Tentativas <b id="tries">0</b></div></div></div>
+ <div class="center"><div class="eyebrow">Modo 01</div><h2>Jogo da memória</h2><p class="subtitle">Encontre as seis associações corretas.</p></div>
+ <div class="memory-grid" id="memoryGrid"></div>
+ <div class="center"><button class="secondary" onclick="startMemory()">Reiniciar partida</button></div>
+</section>
+
+<section id="quiz" class="screen">
+ <div class="topline"><button class="back" onclick="goHome()">← Menu</button><div class="stats"><div class="stat">Questão <b id="qCount">1/15</b></div><div class="stat">Pontos <b id="qScore">0</b></div><div class="stat" id="timerStat" style="display:none">Tempo <b class="timer" id="timer">10</b>s</div></div></div>
+ <div class="progress"><div id="qProgress"></div></div>
+ <div class="panel question-card">
+  <div class="q-number" id="qLabel">PERGUNTA 01</div>
+  <div class="question" id="qText"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"><b id="feedbackTitle"></b><div class="explain" id="feedbackExplain"></div></div>
+  <div class="actions"><button class="primary" id="nextBtn" style="display:none" onclick="nextQuestion()">Próxima pergunta →</button></div>
+ </div>
+</section>
+
+<section id="end" class="screen">
+ <div class="panel end-card">
+  <div class="eyebrow">Desafio concluído</div><h2 id="endTitle">Muito bem!</h2>
+  <p class="subtitle" id="endMessage">Você concluiu o jogo.</p>
+  <div class="score-big" id="endScore">0</div><div class="subtitle">pontos conquistados</div>
+  <div class="actions"><button class="primary" onclick="goHome()">Voltar ao menu</button><button class="secondary" id="againBtn" onclick="replay()">Jogar novamente</button></div>
+ </div>
+</section>
+<footer>CARBODRATO • O DESAFIO DA ENERGIA</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='quiz',score=0,index=0,rapid=false,timerId=null,timeLeft=10,answered=false,memDeck=[],first=null,lock=false,matched=0,attempts=0;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function goHome(){clearInterval(timerId);show('home')}
+function showRules(){show('rules')}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function finish(title,msg,points){clearInterval(timerId);$('endTitle').textContent=title;$('endMessage').textContent=msg;$('endScore').textContent=points;$('againBtn').style.display=mode==='memory'?'none':'inline-block';show('end')}
+function replay(){if(mode==='memory')startMemory();else if(mode==='rapid')startRapid();else startQuiz()}
+
+const pairs=[
+ ['GLICOSE','Monossacarídeo'],
+ ['SACAROSE','Dissacarídeo'],
+ ['AMIDO','Reserva energética vegetal'],
+ ['GLICOGÊNIO','Reserva energética animal'],
+ ['CELULOSE','Função estrutural nas plantas'],
+ ['ARROZ','Fonte de amido']
+];
+function startMemory(){
+ mode='memory';score=0;matched=0;attempts=0;first=null;lock=false;
+ memDeck=shuffle(pairs.flatMap((p,i)=>p.map((v,j)=>({id:i,text:v,side:j}))));
+ $('pairs').textContent='0/6';$('memScore').textContent='0';$('tries').textContent='0';
+ const grid=$('memoryGrid');grid.innerHTML='';
+ memDeck.forEach((card,i)=>{
+  const b=document.createElement('button');b.className='memory-card';b.dataset.index=i;b.innerHTML='<span class="front">?</span>';
+  b.onclick=()=>flipCard(b,card);grid.appendChild(b);
+ });
+ show('memory');
+}
+function flipCard(btn,card){
+ if(lock||btn.classList.contains('flipped')||btn.classList.contains('matched'))return;
+ btn.classList.add('flipped');btn.textContent=card.text;
+ if(!first){first={btn,card};return}
+ attempts++;$('tries').textContent=attempts;
+ if(first.card.id===card.id&&first.card.side!==card.side){
+  first.btn.classList.add('matched');btn.classList.add('matched');first.btn.disabled=true;btn.disabled=true;
+  matched++;score+=100;$('pairs').textContent=matched+'/6';$('memScore').textContent=score;first=null;
+  if(matched===6)setTimeout(()=>finish('Parabéns!','Você encontrou todas as associações.',score),650);
+ }else{
+  lock=true;const prev=first;first=null;
+  setTimeout(()=>{prev.btn.classList.remove('flipped');prev.btn.innerHTML='<span class="front">?</span>';btn.classList.remove('flipped');btn.innerHTML='<span class="front">?</span>';lock=false},850);
+ }
+}
+
+const questions=[
+ {q:'Qual é a principal função dos carboidratos no organismo?',a:['Construir ossos','Fornecer energia','Transportar oxigênio','Produzir anticorpos'],c:1,e:'Os carboidratos são uma importante fonte de energia para as células.'},
+ {q:'Como são chamados os carboidratos formados por uma única unidade de açúcar?',a:['Dissacarídeos','Polissacarídeos','Monossacarídeos','Lipídios'],c:2,e:'Monossacarídeos são os carboidratos mais simples, formados por uma unidade.'},
+ {q:'A sacarose é classificada como:',a:['Monossacarídeo','Dissacarídeo','Polissacarídeo','Proteína'],c:1,e:'A sacarose é um dissacarídeo formado por glicose e frutose.'},
+ {q:'Qual carboidrato é uma reserva energética comum nas plantas?',a:['Celulose','Glicogênio','Amido','Lactose'],c:2,e:'As plantas armazenam energia principalmente na forma de amido.'},
+ {q:'Qual carboidrato funciona como reserva energética nos animais?',a:['Glicogênio','Celulose','Sacarose','Amido'],c:0,e:'O glicogênio é uma forma de armazenamento de glicose em animais, especialmente no fígado e nos músculos.'},
+ {q:'A celulose tem principalmente qual função nas plantas?',a:['Reserva de energia no sangue','Função estrutural na parede celular','Transporte de oxigênio','Produção de hormônios'],c:1,e:'A celulose é um polissacarídeo estrutural que compõe a parede celular vegetal.'},
+ {q:'Qual alternativa apresenta uma fonte alimentar de amido?',a:['Óleo','Arroz','Carne','Manteiga'],c:1,e:'Arroz, batata, milho e massas são exemplos de alimentos ricos em amido.'},
+ {q:'Qual dos exemplos abaixo é um monossacarídeo?',a:['Glicose','Sacarose','Amido','Celulose'],c:0,e:'A glicose é um monossacarídeo e pode ser utilizada pelas células para obter energia.'},
+ {q:'Os polissacarídeos são formados por:',a:['Uma única molécula de aminoácido','Duas unidades de açúcar apenas','Muitas unidades de monossacarídeos','Ácidos graxos'],c:2,e:'Polissacarídeos são cadeias longas formadas pela união de muitos monossacarídeos.'},
+ {q:'Qual destes carboidratos possui função estrutural?',a:['Glicose','Celulose','Sacarose','Glicogênio'],c:1,e:'A celulose fornece sustentação à parede celular das plantas.'},
+ {q:'Em qual alternativa todos são exemplos de carboidratos?',a:['Glicose, amido e celulose','Proteína, óleo e água','DNA, gordura e vitamina','Ferro, cálcio e sódio'],c:0,e:'Glicose, amido e celulose pertencem ao grupo dos carboidratos.'},
+ {q:'O glicogênio é armazenado principalmente:',a:['Nas folhas das plantas','No fígado e nos músculos','Na parede celular vegetal','Nos ossos'],c:1,e:'No corpo humano, o glicogênio fica armazenado principalmente no fígado e nos músculos.'},
+ {q:'Qual é a classificação da celulose?',a:['Monossacarídeo','Dissacarídeo','Polissacarídeo','Vitamina'],c:2,e:'A celulose é um polissacarídeo formado por muitas unidades de glicose.'},
+ {q:'Qual opção apresenta um dissacarídeo?',a:['Glicose','Frutose','Sacarose','Glicogênio'],c:2,e:'A sacarose é um dissacarídeo; glicose e frutose são monossacarídeos.'},
+ {q:'Por que os carboidratos são importantes na alimentação?',a:['Porque são a única substância do corpo','Porque podem fornecer energia ao organismo','Porque substituem todas as vitaminas','Porque não participam do metabolismo'],c:1,e:'Os carboidratos alimentares fornecem energia e fazem parte de uma alimentação equilibrada.'}
+];
+let activeQuestions=[];
+function startQuiz(){mode='quiz';rapid=false;startQuestions()}
+function startRapid(){mode='rapid';rapid=true;startQuestions()}
+function startQuestions(){
+ clearInterval(timerId);score=0;index=0;activeQuestions=shuffle(questions);
+ $('qScore').textContent=0;$('timerStat').style.display=rapid?'block':'none';show('quiz');renderQuestion();
+}
+function renderQuestion(){
+ clearInterval(timerId);answered=false;const q=activeQuestions[index];
+ $('qCount').textContent=(index+1)+'/'+activeQuestions.length;$('qLabel').textContent=(rapid?'DESAFIO RELÂMPAGO':'PERGUNTA')+' '+String(index+1).padStart(2,'0');
+ $('qText').textContent=q.q;$('qProgress').style.width=(index/activeQuestions.length*100)+'%';
+ $('feedback').className='feedback';$('nextBtn').style.display='none';
+ const box=$('answers');box.innerHTML='';
+ q.a.forEach((ans,i)=>{const b=document.createElement('button');b.className='answer';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.querySelector('span:last-child').textContent=ans;b.onclick=()=>choose(i);box.appendChild(b)});
+ if(rapid){timeLeft=10;$('timer').textContent=timeLeft;timerId=setInterval(()=>{timeLeft--;$('timer').textContent=timeLeft;if(timeLeft<=0){clearInterval(timerId);choose(-1)}},1000)}
+}
+function choose(choice){
+ if(answered)return;answered=true;clearInterval(timerId);
+ const q=activeQuestions[index],buttons=[...$('answers').children],correct=choice===q.c;
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});
+ if(correct){score+=rapid?150:100;$('qScore').textContent=score}
+ $('feedback').className='feedback show '+(correct?'good':'bad');
+ $('feedbackTitle').textContent=correct?'Muito bem! Você acertou.':'Quase! A resposta correta está destacada.';
+ $('feedbackExplain').textContent=q.e;
+ $('nextBtn').textContent=index===activeQuestions.length-1?'Ver resultado':'Próxima pergunta →';$('nextBtn').style.display='inline-block';
+}
+function nextQuestion(){
+ if(!answered)return;
+ index++;
+ if(index>=activeQuestions.length){$('qProgress').style.width='100%';const total=activeQuestions.length*(rapid?150:100);let msg=score===total?'Pontuação máxima! Você domina o assunto.':score>=total*.7?'Ótimo resultado! Você está mandando muito bem.':score>=total*.4?'Bom esforço! Reveja as explicações e tente novamente.':'Continue estudando: jogar de novo ajuda a fixar o conteúdo.';finish('Quiz concluído!',msg,score)}
+ else renderQuestion();
+}
+</script>
+</body>
+</html>
