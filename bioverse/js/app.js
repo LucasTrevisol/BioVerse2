@@ -34,16 +34,16 @@
     const m = BV.games[id];
     app.innerHTML = `<section class="view gp"><div class="gp-hero">${m.scene()}<div class="gp-tx"><span class="tag">${g.cat}</span><h1>${g.nome}</h1><p>${g.genero}</p></div></div>
       <div class="gp-body"><div class="gp-main"><h2>Sobre o jogo</h2><p>${g.longa}</p><h3>Objetivo educativo</h3><p>${g.obj}</p>
-      <div class="facts"><div><small>Gênero</small><b>${g.genero}</b></div><div><small>Categoria</small><b>${g.cat}</b></div><div><small>Modalidades</small><b>Individual (Multiplayer em breve)</b></div></div>
+      <div class="facts"><div><small>Gênero</small><b>${g.genero}</b></div><div><small>Categoria</small><b>${g.cat}</b></div><div><small>Modalidades</small><b>${g.mp ? "Individual e Multiplayer" : "Individual"}</b></div></div>
       <h3>Imagens ilustrativas</h3><div class="shots">${["0 0 800 450", "800 0 800 450", "400 450 800 450"].map(v => `<div class="shot">${m.scene(v)}</div>`).join("")}</div></div>
-      <aside class="gp-side"><h3>Modalidade</h3><div class="modes"><button class="mode on" data-m="ind">Individual</button><button class="mode" data-m="mp">Multiplayer</button></div>
-      <p class="mut" id="mmsg">Individual: jogue a demonstração agora, direto no navegador.</p>
-      <button class="btn p big" data-go="play/${g.id}">JOGAR DEMONSTRAÇÃO</button><button class="btn s big" data-go="library">VOLTAR À BIBLIOTECA</button></aside></div></section>`;
+      <aside class="gp-side"><h3>Modalidade</h3>${g.mp ? `<div class="modes"><button class="mode on" data-m="ind">Individual</button><button class="mode" data-m="mp">Multiplayer</button></div>
+      <p class="mut" id="mmsg">Individual: jogue sozinho agora, direto no navegador.</p>` : `<p class="mut">Individual: jogue a demonstração agora, direto no navegador.</p>`}
+      <button class="btn p big" data-go="play/${g.id}">JOGAR</button><button class="btn s big" data-go="library">VOLTAR À BIBLIOTECA</button></aside></div></section>`;
     app.querySelectorAll(".mode").forEach(b => b.onclick = () => {
       app.querySelectorAll(".mode").forEach(x => x.classList.toggle("on", x === b));
       const mp = b.dataset.m === "mp";
-      document.getElementById("mmsg").textContent = mp ? "Multiplayer em desenvolvimento. Por enquanto, jogue a demonstração individual." : "Individual: jogue a demonstração agora, direto no navegador.";
-      if (mp) BV.toast("Multiplayer em desenvolvimento.");
+      document.getElementById("mmsg").textContent = mp ? "Multiplayer: toque em JOGAR, escolha Multiplayer e crie uma sala ou entre com o código." : "Individual: jogue a demonstração agora, direto no navegador.";
+      
     });
   };
   BV.views.profile = () => {

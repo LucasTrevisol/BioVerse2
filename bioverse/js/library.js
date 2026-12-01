@@ -5,7 +5,7 @@ BV.lib = { filter: "Todos", q: "" };
 BV.card = g => `<article class="card" data-go="game/${g.id}" tabindex="0" aria-label="${g.nome}">
   <div class="cv">${BV.games[g.id].scene()}</div>
   <div class="cb"><span class="tag">${g.cat}</span><h3>${g.nome}</h3><p>${g.desc}</p>
-  <div class="meta"><span>Individual</span><span class="soon">Multiplayer em breve</span></div>
+  <div class="meta"><span>Individual</span>${g.mp ? "<span>Multiplayer</span>" : ""}</div>
   <button class="btn p sm" data-go="game/${g.id}">Conhecer</button></div></article>`;
 BV.views.library = () => {
   const app = document.getElementById("app");
