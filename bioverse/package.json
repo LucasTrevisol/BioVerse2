@@ -1,9 +1,13 @@
 {
   "name": "bioverse",
-  "version": "0.2.0",
-  "description": "BIOVERSE: plataforma de jogos educativos sobre biomoléculas, com multiplayer",
+  "version": "1.2.0",
+  "description": "BIOVERSE: biblioteca de jogos educativos de biomoléculas, com servidor de multiplayer",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "engines": { "node": ">=18" },
-  "dependencies": { "express": "^4.19.2", "socket.io": "^4.7.5" }
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "UNLICENSED",
+  "private": true
 }

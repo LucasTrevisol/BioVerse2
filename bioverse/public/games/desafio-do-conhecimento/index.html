@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafio do Conhecimento: Biologia e Química</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--p:#4f46e5;--ok:#16a34a;--no:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(135deg,#eef2ff,#ecfeff);min-height:100dvh}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.screen{display:none;max-width:760px;margin:0 auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.screen.on{display:block;animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px #0f172a14;margin-top:12px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:8px 0}h2{margin:0 0 8px}p{color:var(--mut);margin:6px 0 14px}
+.tag{display:inline-block;background:var(--p);color:#fff;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:4px 12px;border-radius:20px}
+.btn{background:var(--p);color:#fff;font-weight:800;padding:14px 26px;border-radius:14px;font-size:17px;margin:6px 8px 0 0;transition:transform .15s,opacity .2s;box-shadow:0 8px 18px #4f46e544}
+.btn:hover:not(:disabled){transform:translateY(-2px)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.alt{background:#e0e7ff;color:#3730a3;box-shadow:none}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 16px}.stat small{display:block;color:var(--mut);font-size:12px}.stat b{font-size:22px}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}.hud span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.bar{height:10px;background:#e0e7ff;border-radius:6px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f46e5,#06b6d4);transition:width .5s}
+#tm.low{color:var(--no);animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.5}}
+#qt{font-size:clamp(19px,4vw,24px);font-weight:700;margin:0 0 10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px;margin:8px 0;font-size:17px;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--p);transform:translateY(-2px);background:#eef2ff}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;background:#eef2ff;display:grid;place-items:center;color:var(--p)}.opt span{flex:1}.opt small{color:var(--mut);font-size:12px}
+.opt:disabled{cursor:default;color:var(--ink)}.opt.sel{border-color:var(--p);background:#eef2ff}
+.opt.ok{background:#dcfce7;border-color:var(--ok)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{background:#fee2e2;border-color:#fca5a5}.opt.no b{background:#fecaca;color:var(--no)}.opt.mine.no{border-color:var(--no);animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#rev{margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:16px;animation:in .35s}
+#fb{font-weight:800;font-size:18px;margin:0 0 6px}#ex{color:var(--ink);margin:0 0 10px}#cd{color:var(--mut);font-size:14px}
+.rank{list-style:none;padding:0;margin:8px 0}.rank li{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px 0}.rank li.me{border-color:var(--p);background:#eef2ff}
+.inp{padding:12px;border:2px solid var(--line);border-radius:12px;width:100%;max-width:260px;margin:4px 8px 4px 0}.row{display:flex;flex-wrap:wrap;align-items:center}
+.big{font-size:54px;font-weight:800;color:var(--p);margin:0}small.note{color:var(--mut)}
+</style></head><body>
+
+<section id="menu" class="screen on"><div class="card">
+<span class="tag">BIOLOGIA · QUÍMICA</span><h1>Desafio do Conhecimento</h1>
+<p>Responda 15 perguntas em até 6 minutos. Cada acerto vale 10 pontos. Jogue sozinho ou desafie seus colegas!</p>
+<div class="stats"><div class="stat"><small>Recorde</small><b id="mbest">0</b></div><div class="stat"><small>Partidas</small><b id="mgames">0</b></div></div>
+<button class="btn" id="solo">Jogar sozinho</button><button class="btn alt" id="mp">Multiplayer</button></div></section>
+
+<section id="lobby" class="screen"><div class="card"><h2>Multiplayer · 2 a 20 jogadores</h2>
+<p id="srv"></p>
+<div class="row"><input class="inp" id="nm" maxlength="14" placeholder="Seu nome" aria-label="Seu nome"></div>
+<div id="lobA"><button class="btn" id="create">Criar sala</button>
+<div class="row" style="margin-top:10px"><input class="inp" id="code" maxlength="4" placeholder="Código da sala" aria-label="Código da sala" style="text-transform:uppercase"><button class="btn alt" id="join">Entrar</button></div></div>
+<div id="lobB" hidden><p>Código da sala: <b id="rc" style="font-size:28px;color:#4f46e5;letter-spacing:4px"></b></p><ul class="rank" id="pl"></ul>
+<button class="btn" id="go" hidden>Iniciar partida</button><small class="note" id="lmsg"></small></div>
+<p><button class="btn alt" id="lback">Voltar</button></p></div></section>
+
+<section id="game" class="screen">
+<div class="hud"><span id="qn"></span><span>Pontos: <b id="sc">0</b></span><span id="tm">⏱ 6:00</span></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="card" style="margin-top:0"><p id="qt"></p><div id="opts"></div>
+<p id="fz" hidden><button class="btn alt" id="force">Encerrar rodada</button> <small class="note">Revela a resposta mesmo que alguém ainda não tenha respondido.</small></p>
+<div id="rev" hidden><p id="fb"></p><p id="ex"></p><ul class="rank" id="sb"></ul><p id="cd"></p>
+<button class="btn" id="next" disabled>Próxima pergunta</button></div></div></section>
+
+<section id="end" class="screen"><div class="card"><span class="tag">RESULTADO</span><p class="big" id="fs">0</p>
+<h2 id="msg"></h2>
+<div class="stats"><div class="stat"><small>Acertos</small><b id="eh">0</b></div><div class="stat"><small>Erros</small><b id="em">0</b></div><div class="stat"><small>Aproveitamento</small><b id="ep">0%</b></div><div class="stat"><small>Recorde</small><b id="eb">0</b></div></div>
+<ul class="rank" id="er" hidden></ul>
+<button class="btn" id="again">Jogar novamente</button><button class="btn alt" id="home">Menu</button></div></section>
+
+<script>
+/* ===== CONFIGURAÇÃO DO MULTIPLAYER =====
+ WS_URL vazio (abrindo por file://) -> modo local: sala compartilhada entre ABAS do mesmo navegador (para testar).
+ WS_URL = 'wss://seu-servidor/ws' -> modo online. O servidor é só um RELAY:
+   1) ao receber {t:'hello',room,id} de um socket, coloca-o na sala "room";
+   2) toda outra mensagem JSON ({t,room,id,...}) é repassada, sem alterar, a todos os outros sockets da mesma sala.
+ O anfitrião (quem cria a sala) controla a partida; os demais seguem as mensagens dele.
+ O padrão abaixo já aponta para o /ws do mesmo servidor (server.js).
+ Mensagens: join, full, roster, start, ans, rev, next, end, leave. */
+const WS_URL=/^https?:$/.test(location.protocol)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws":"";
+const $=s=>document.querySelector(s),LS='dcbq.v1',TOTAL=15,TIME=360,REV=12,MINP=2,MAXP=20;
+/* [pergunta, CERTA, errada, errada, errada, explicação] */
+const Q=[
+["Qual processo transforma o N₂ do ar em amônia, feito por bactérias como as que vivem nas raízes de leguminosas?","Fixação biológica do nitrogênio","Nitrificação","Desnitrificação","Fotossíntese","Bactérias fixadoras (como Rhizobium) convertem o N₂ em amônia. A nitrificação transforma amônia em nitrito e nitrato, e a desnitrificação devolve N₂ à atmosfera."],
+["Qual processo devolve nitrogênio gasoso (N₂) à atmosfera, fechando o ciclo do nitrogênio?","Desnitrificação","Fixação biológica","Nitrificação","Transpiração","Bactérias desnitrificantes transformam nitratos em N₂, que volta ao ar. Assim o nitrogênio circula e não se acumula no solo."],
+["Quais substâncias as plantas usam como matéria-prima na fotossíntese?","Gás carbônico e água","Oxigênio e glicose","Nitrogênio e água","Gás carbônico e glicose","Com a energia da luz, o CO₂ e a água viram glicose e gás oxigênio (O₂), que é liberado como produto."],
+["Em qual organela acontece a fotossíntese?","Cloroplasto","Mitocôndria","Ribossomo","Lisossomo","Os cloroplastos têm clorofila, pigmento que capta a luz. A mitocôndria é a organela da respiração celular."],
+["Qual é o principal objetivo da respiração celular?","Produzir ATP, a energia usada pela célula","Produzir clorofila","Armazenar água","Sintetizar DNA","Na respiração celular a glicose é degradada e a energia é guardada em ATP. Na forma aeróbia, a maior parte do ATP é produzida nas mitocôndrias."],
+["Na cadeia alimentar capim → gafanhoto → sapo → cobra, quem é o consumidor primário?","Gafanhoto","Capim","Sapo","Cobra","O consumidor primário se alimenta do produtor. O capim é o produtor, o gafanhoto é consumidor primário, o sapo é secundário e a cobra, terciário."],
+["Qual é o papel dos decompositores (fungos e bactérias) nos ecossistemas?","Degradar matéria orgânica e devolver nutrientes ao ambiente","Produzir alimento por fotossíntese","Caçar herbívoros","Fixar apenas o gás carbônico","Ao decompor restos e cadáveres, os decompositores devolvem nutrientes minerais ao solo, que podem ser reaproveitados pelos produtores."],
+["O que é um ecossistema?","Os seres vivos de uma região e os fatores não vivos com que interagem","Apenas os animais de uma região","Somente as plantas e o solo","Um grupo de indivíduos da mesma espécie","Ecossistema é a comunidade (fatores bióticos) mais o ambiente físico-químico (fatores abióticos), como luz, água e solo."],
+["Qual característica define uma célula procariótica, como a de uma bactéria?","Não possui núcleo delimitado por membrana","Possui mitocôndrias","Possui núcleo verdadeiro","Não possui material genético","Nos procariontes o DNA fica disperso no citoplasma, sem envoltório nuclear. Os eucariontes têm núcleo definido."],
+["Qual é a função da membrana plasmática?","Controlar a entrada e a saída de substâncias da célula","Realizar a fotossíntese","Produzir energia a partir da luz","Armazenar o DNA","Ela é seletivamente permeável: regula o que entra e sai da célula. É formada principalmente por fosfolipídios e proteínas."],
+["Qual é a principal função dos carboidratos, como a glicose?","Fornecer energia às células","Transportar oxigênio no sangue","Armazenar a informação genética","Servir de isolante elétrico","A glicose é a fonte imediata de energia. Há também carboidratos de reserva (amido, glicogênio) e estruturais (celulose)."],
+["As proteínas são polímeros formados por qual unidade básica?","Aminoácidos","Monossacarídeos","Ácidos graxos","Nucleotídeos","Aminoácidos se unem por ligações peptídicas. Monossacarídeos formam carboidratos, ácidos graxos formam lipídios e nucleotídeos formam ácidos nucleicos."],
+["Qual destas é uma função dos lipídios?","Reserva de energia e composição das membranas","Catalisar reações como as enzimas","Transmitir a hereditariedade","Ser a principal fonte rápida de energia","As gorduras guardam energia e os fosfolipídios formam as membranas. Enzimas são proteínas e a hereditariedade depende dos ácidos nucleicos."],
+["Como os elementos estão organizados na tabela periódica atual?","Em ordem crescente de número atômico","Em ordem alfabética","Pela cor de cada elemento","Em ordem crescente de densidade","O número atômico (quantidade de prótons) identifica o elemento e é o critério de organização da tabela atual."],
+["Qual é o símbolo químico do sódio?","Na","K","S","N","Na vem do latim natrium. K é o potássio, S é o enxofre e N é o nitrogênio."],
+["Que tipo de ligação ocorre entre um metal e um ametal, como no NaCl?","Iônica","Covalente","Metálica","Ligação de hidrogênio","Na ligação iônica há transferência de elétrons: o sódio cede um elétron ao cloro, formando os íons Na⁺ e Cl⁻, que se atraem."],
+["Na molécula de água (H₂O), qual é o tipo de ligação entre o oxigênio e os hidrogênios?","Covalente","Iônica","Metálica","Nuclear","Hidrogênio e oxigênio são ametais e compartilham pares de elétrons: é uma ligação covalente."],
+["Qual alternativa é uma mistura homogênea?","Água com sal totalmente dissolvido","Água e óleo","Água e areia","Granito","Mistura homogênea tem uma única fase visível. Água e óleo, água e areia e granito têm mais de uma fase."],
+["Qual alternativa é uma substância simples?","Gás oxigênio (O₂)","Água (H₂O)","Gás carbônico (CO₂)","Sal de cozinha (NaCl)","Substância simples é formada por átomos de um único elemento químico. As demais são substâncias compostas."],
+["O HCl, que em água libera íons H⁺, pertence a qual função química?","Ácido","Base","Sal","Óxido","Segundo Arrhenius, ácidos liberam H⁺ em solução aquosa. As bases liberam OH⁻."],
+["Qual é um exemplo de reação química?","Queima de um pedaço de papel","Fusão do gelo","Evaporação da água","Quebra de um vidro","Na queima formam-se novas substâncias (como CO₂ e H₂O). Fusão, evaporação e quebra são transformações físicas, pois a substância não muda."],
+["Qual partícula do átomo tem carga elétrica negativa?","Elétron","Próton","Nêutron","Núcleo","Os elétrons (carga negativa) ficam na eletrosfera. Prótons (positiva) e nêutrons (sem carga) ficam no núcleo."]];
+
+let st=(()=>{try{return Object.assign({best:0,games:0,name:""},JSON.parse(localStorage.getItem(LS)))}catch(e){return{best:0,games:0,name:""}}})();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const build=()=>shuf(Q.map((_,i)=>i)).slice(0,TOTAL).map(i=>[i,shuf([0,1,2,3])]);
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+":"+String(s%60).padStart(2,"0")};
+const menuStats=()=>{$("#mbest").textContent=st.best;$("#mgames").textContent=st.games};
+
+/* ===== Rede ===== */
+const Net={me:Math.random().toString(36).slice(2,8),host:false,room:"",ch:null,ws:null,
+ open(room,cb){this.close();this.room=room;
+  if(!WS_URL){this.ch=new BroadcastChannel("dc-"+room);this.ch.onmessage=e=>e.data.id!==this.me&&cb(e.data);return Promise.resolve(true)}
+  return new Promise(res=>{const w=this.ws=new WebSocket(WS_URL);
+   w.onopen=()=>{w.send(JSON.stringify({t:"hello",room,id:this.me}));res(true)};w.onerror=()=>res(false);
+   w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.id!==this.me)cb(m)}catch(x){}}})},
+ send(m){m.id=this.me;m.room=this.room;if(this.ch)this.ch.postMessage(m);else if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))},
+ close(){if(this.ch)this.ch.close();if(this.ws)this.ws.close();this.ch=this.ws=null}};
+
+/* ===== Estado ===== */
+let G=null,P={},mp=false,last=performance.now();
+const myName=()=>($("#nm").value.trim()||"Jogador").slice(0,14);
+
+function begin(match,multi){
+ mp=multi;G={m:match,i:0,hits:0,left:TIME,ph:"ans",over:false};
+ for(const id in P)P[id].s=0;
+ show("game");render();
+}
+function render(){
+ const[qi,pm]=G.m[G.i],q=Q[qi];G.o=pm.map(k=>q[1+k]);G.c=pm.indexOf(0);G.ph="ans";G.sel=null;G.rv=REV;
+ for(const id in P)P[id].a=null;
+ $("#qn").textContent="Pergunta "+(G.i+1)+"/"+TOTAL;$("#qt").textContent=q[0];
+ $("#opts").innerHTML=G.o.map((t,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(t)}</span><small></small></button>`).join("");
+ $("#opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ $("#rev").hidden=true;$("#fz").hidden=!(mp&&Net.host);hud();
+}
+function hud(){
+ $("#sc").textContent=P[Net.me].s;
+ $("#pb").style.width=((G.i+(G.ph==="rev"?1:0))/TOTAL*100)+"%";
+ const t=$("#tm");t.textContent="⏱ "+fmt(G.left)+(G.ph==="rev"?" (pausado)":"");t.classList.toggle("low",G.left<=30&&G.ph==="ans");
+}
+function answer(k){
+ if(G.ph!=="ans"||G.sel!==null)return;G.sel=k;
+ $("#opts").querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;b.classList.toggle("sel",i===k)});
+ P[Net.me].a=k;
+ if(!mp)return reveal({[Net.me]:k});
+ Net.send({t:"ans",q:G.i,k});if(Net.host)check();
+ else $("#fb").textContent="";
+}
+function check(){ /* só o anfitrião: revela quando todos responderam */
+ if(!G||G.ph!=="ans"||!Net.host)return;
+ if(Object.values(P).every(p=>p.a!=null)){const a={};for(const id in P)a[id]=P[id].a;Net.send({t:"rev",q:G.i,a});reveal(a)}
+}
+function reveal(a){
+ if(G.ph!=="ans")return;G.ph="rev";G.rv=REV;
+ for(const id in P)if(a[id]===G.c)P[id].s+=10;
+ const mine=a[Net.me];if(mine===G.c)G.hits++;
+ $("#opts").querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;
+  b.classList.remove("sel");b.classList.add(k===G.c?"ok":"no");if(k===mine)b.classList.add("mine");
+  if(mp)b.querySelector("small").textContent=Object.keys(P).filter(id=>a[id]===k).map(id=>P[id].n).join(", ")});
+ $("#fb").textContent=mine===G.c?"✅ Você acertou! +10 pontos":mine==null?"⏱ Sem resposta. 0 pontos":"❌ Você errou. 0 pontos. Resposta certa: "+"ABCD"[G.c];
+ $("#fb").style.color=mine===G.c?"var(--ok)":"var(--no)";
+ $("#ex").textContent=Q[G.m[G.i][0]][5];
+ $("#sb").hidden=!mp;if(mp)$("#sb").innerHTML=ranking(5);
+ const n=$("#next");n.disabled=true;n.hidden=mp&&!Net.host;
+ n.textContent=G.i+1>=TOTAL?"Ver resultado":"Próxima pergunta";
+ $("#fz").hidden=true;$("#rev").hidden=false;hud();$("#rev").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+const ranking=lim=>{const e=Object.entries(P).sort((a,b)=>b[1].s-a[1].s);let v=e;if(lim&&e.length>lim){v=e.slice(0,lim);if(!v.some(x=>x[0]===Net.me))v.push(e.find(x=>x[0]===Net.me))}return v.map(([id,p])=>`<li class="${id===Net.me?"me":""}"><span>${e.findIndex(x=>x[0]===id)+1}º ${esc(p.n)}</span><b>${p.s} pts</b></li>`).join("")};
+function nextQ(){
+ if(!G||G.over||G.ph!=="rev")return;
+ if(G.i+1>=TOTAL)return finish();
+ G.i++;render();
+}
+function finish(){
+ if(!G||G.over)return;G.over=true;
+ const pts=P[Net.me].s,h=G.hits,pc=Math.round(h/TOTAL*100);
+ st.games++;if(pts>st.best)st.best=pts;save();
+ try{if(parent!==window)parent.postMessage({bv:"score",pts},"*")}catch(e){}
+ $("#fs").textContent=pts+" pts";$("#eh").textContent=h;$("#em").textContent=TOTAL-h;$("#ep").textContent=pc+"%";$("#eb").textContent=st.best;
+ $("#msg").textContent=pc>=90?"Excelente! Você domina o conteúdo! 🏆":pc>=70?"Muito bom! Está no caminho certo! 👏":pc>=50?"Bom resultado! Revise alguns temas e tente de novo. 📚":"Continue estudando, você vai melhorar! 💪";
+ $("#er").hidden=!mp;if(mp)$("#er").innerHTML=ranking();
+ show("end");
+}
+setInterval(()=>{
+ const now=performance.now(),dt=(now-last)/1000;last=now;
+ if(!G||G.over||!$("#game").classList.contains("on"))return;
+ if(G.ph==="ans"){ /* cronômetro principal: só corre enquanto se responde */
+  G.left-=dt;
+  if(G.left<=(mp&&!Net.host?-3:0)){if(mp&&Net.host)Net.send({t:"end"});return finish()}
+ }else if(G.rv>0){ /* tempo de revisão separado do cronômetro principal */
+  G.rv-=dt;const n=$("#next");
+  if(G.rv>0)$("#cd").textContent="Leia a explicação. Próxima pergunta em "+Math.ceil(G.rv)+"s";
+  else{n.disabled=false;$("#cd").textContent=mp&&!Net.host?"Aguardando o anfitrião avançar…":""}
+ }
+ hud();
+},250);
+
+/* ===== Menu, lobby e mensagens ===== */
+function onMsg(m){
+ if(m.t==="join"&&Net.host&&!(G&&!G.over)){if(!P[m.id]&&Object.keys(P).length>=MAXP)return Net.send({t:"full",to:m.id});P[m.id]={n:m.n,s:0,a:null};Net.send({t:"roster",p:Object.entries(P).map(([i,p])=>[i,p.n])});drawLobby()}
+ else if(m.t==="roster"&&!Net.host){const o=P;P={};m.p.forEach(([i,n])=>P[i]={n,s:(o[i]||{}).s||0,a:null});if(P[Net.me]){joined=true;clearTimeout(jt);$("#lobA").hidden=true;$("#lobB").hidden=false;$("#rc").textContent=Net.room}drawLobby()}
+ else if(m.t==="full"&&m.to===Net.me){clearTimeout(jt);alert("Sala cheia (máximo de "+MAXP+" jogadores).");lobbyReset()}
+ else if(m.t==="start"&&!Net.host)begin(m.m,true);
+ else if(m.t==="ans"&&Net.host&&G&&m.q===G.i&&P[m.id]){P[m.id].a=m.k;check()}
+ else if(m.t==="rev"&&!Net.host&&G&&m.q===G.i)reveal(m.a);
+ else if(m.t==="next"&&!Net.host)nextQ();
+ else if(m.t==="end")finish();
+ else if(m.t==="leave"&&P[m.id]){delete P[m.id];if(Net.host){Net.send({t:"roster",p:Object.entries(P).map(([i,p])=>[i,p.n])});check()}drawLobby()}
+}
+let joined=false,jt=0;
+function drawLobby(){
+ $("#pl").innerHTML=Object.entries(P).map(([id,p])=>`<li class="${id===Net.me?"me":""}"><span>${esc(p.n)}</span><b>${Net.host&&id===Net.me?"👑 anfitrião":""}</b></li>`).join("");
+ const g=$("#go");g.hidden=!Net.host;const n=Object.keys(P).length;g.disabled=n<MINP;
+ $("#lmsg").textContent=n+"/"+MAXP+" jogadores. "+(Net.host?(g.disabled?"Faltam "+(MINP-n)+" para começar (mínimo "+MINP+").":"Tudo pronto! Inicie quando quiser."):"Aguardando o anfitrião iniciar…");
+}
+function lobbyReset(){clearTimeout(jt);Net.close();G=null;P={};joined=false;$("#lobA").hidden=false;$("#lobB").hidden=true}
+$("#solo").onclick=()=>{Net.close();Net.host=false;mp=false;P={[Net.me]:{n:"Você",s:0,a:null}};begin(build(),false)};
+$("#mp").onclick=()=>{lobbyReset();$("#nm").value=st.name;$("#srv").textContent=WS_URL?"Servidor online conectado por "+WS_URL:"Modo de teste: abra esta página em outra aba para entrar na mesma sala. Para jogar em rede, configure WS_URL.";show("lobby")};
+$("#lback").onclick=()=>{lobbyReset();menuStats();show("menu")};
+$("#create").onclick=async()=>{
+ st.name=myName();save();const room=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.random()*24|0]).join("");
+ Net.host=true;if(!await Net.open(room,onMsg))return $("#lmsg").textContent="Não foi possível conectar ao servidor.";
+ P={[Net.me]:{n:myName(),s:0,a:null}};$("#lobA").hidden=true;$("#lobB").hidden=false;$("#rc").textContent=room;drawLobby();
+};
+$("#join").onclick=async()=>{
+ const room=$("#code").value.trim().toUpperCase();if(room.length!==4)return alert("Digite o código de 4 letras da sala.");
+ st.name=myName();save();Net.host=false;joined=false;
+ if(!await Net.open(room,onMsg))return alert("Não foi possível conectar ao servidor.");
+ P={[Net.me]:{n:myName(),s:0,a:null}};Net.send({t:"join",n:myName()});
+ jt=setTimeout(()=>{if(!joined){alert("Sala não encontrada ou partida já iniciada.");lobbyReset()}},4000);
+};
+$("#force").onclick=()=>{if(!G||G.ph!=="ans"||!Net.host)return;const a={};for(const id in P)a[id]=P[id].a;Net.send({t:"rev",q:G.i,a});reveal(a)};
+$("#go").onclick=()=>{const m=build();Net.send({t:"start",m});begin(m,true)};
+$("#next").onclick=()=>{if(mp&&Net.host&&G.ph==="rev")Net.send({t:"next"});nextQ()};
+$("#again").onclick=()=>{if(mp){G=null;for(const id in P)P[id].s=0;drawLobby();$("#lobA").hidden=true;$("#lobB").hidden=false;show("lobby")}else $("#solo").onclick()};
+$("#home").onclick=()=>{lobbyReset();menuStats();show("menu")};
+addEventListener("beforeunload",()=>{if(mp)Net.send({t:"leave"})});
+menuStats();
+</script></body></html>

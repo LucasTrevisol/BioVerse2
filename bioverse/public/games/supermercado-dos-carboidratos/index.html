@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supermercado dos Carboidratos</title>
+<style>
+:root{--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--g:#16a34a;--gd:#15803d;--r:#dc2626;
+--amido:#f59e0b;--acucar:#ec4899;--lactose:#3b82f6;--fibra:#16a34a;
+--sh:0 1px 2px rgba(15,23,42,.06),0 10px 28px rgba(15,23,42,.08)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,#ecfdf5 0,#f8fafc 360px);min-height:100dvh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #16a34a66;outline-offset:2px}
+.awning{height:20px;background:repeating-linear-gradient(90deg,#16a34a 0 38px,#fff 38px 76px);border-bottom:4px solid var(--gd);box-shadow:0 5px 12px #0001;position:sticky;top:0;z-index:20}
+.screen{display:none;max-width:1180px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.screen.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh)}
+.btn{background:var(--g);color:#fff;font-weight:800;padding:15px 34px;border-radius:14px;font-size:18px;box-shadow:0 8px 20px #16a34a55;transition:transform .15s,background .15s}
+.btn:hover{background:var(--gd);transform:translateY(-2px)}.btn.alt{background:var(--line);color:var(--ink);box-shadow:none}.btn.alt:hover{background:#cbd5e1}
+/* ---------- início ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:34px;margin-top:14px}
+.sign{display:inline-block;background:var(--g);color:#fff;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border-radius:20px}
+h1{margin:12px 0 8px;font-size:clamp(30px,5vw,50px);line-height:1.05}
+.desc{color:var(--mut);font-size:19px;margin:0 0 18px}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.fact,.stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.fact small,.stat small{display:block;color:var(--mut);font-size:12px}.fact b,.stat b{font-size:20px}
+.stat b{color:var(--gd);font-size:26px}
+.cats-prev{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.pill{border-radius:20px;padding:5px 12px;font-weight:700;font-size:13px;color:#fff}
+.hero svg{width:100%;height:auto;max-height:300px}
+/* ---------- jogo ---------- */
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0 12px}
+.stat.big{background:#fff}.stat.timer b{font-variant-numeric:tabular-nums}.stat.warn{background:#fef2f2;border-color:#fecaca}.stat.warn b{color:var(--r);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.5}}
+.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.25)}}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,var(--g));transition:width .4s}
+.topline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#msg{flex:1;min-width:220px;border-radius:12px;padding:10px 14px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--mut);transition:background .2s}
+#msg.ok{background:#dcfce7;border-color:#86efac;color:#14532d}#msg.bad{background:#fee2e2;border-color:#fca5a5;color:#7f1d1d}
+.small{padding:9px 16px;font-size:14px;border-radius:12px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+.shelves{padding:14px 16px 8px}
+.shelves h2,.cart h2{margin:0 0 10px;font-size:17px}
+.shelf{margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:0 4px 8px;min-height:104px;align-items:end}
+.board{height:14px;border-radius:7px;background:linear-gradient(#cbd5e1,#94a3b8);box-shadow:0 5px 8px #0f172a22}
+.food{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 6px;font-weight:700;font-size:13px;line-height:1.15;text-align:center;user-select:none;-webkit-user-select:none;transition:transform .15s,box-shadow .15s,border-color .15s;animation:pop .45s backwards}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.9)}}
+.food:hover{transform:translateY(-4px);box-shadow:0 8px 16px #0f172a1f}
+.food.sel{border-color:var(--g);box-shadow:0 0 0 4px #16a34a33;transform:translateY(-4px)}
+.food.lift{opacity:.35}.food.gone{animation:gone .35s forwards}.food.shake{animation:shake .4s;border-color:var(--r)}
+@keyframes gone{to{opacity:0;transform:scale(.4)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.em{font-size:38px;line-height:1;height:44px;display:grid;place-items:center}.em svg{width:44px;height:44px}
+.ghost{position:fixed;z-index:60;pointer-events:none;opacity:.95;transform:rotate(4deg) scale(1.08);box-shadow:0 14px 28px #0f172a44;margin:0}
+.cart{padding:16px 16px 28px;position:sticky;top:34px}
+.cart-body{position:relative;border:4px solid #475569;border-radius:10px 10px 34px 34px;padding:12px;background:#f1f5f9;margin-bottom:20px}
+.cart-body::before{content:"";position:absolute;left:-30px;top:-22px;width:30px;height:26px;border:4px solid #475569;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.cart-body::after{content:"";position:absolute;left:18%;right:18%;bottom:-22px;height:12px;background:radial-gradient(circle at 14px 6px,#334155 9px,transparent 10px),radial-gradient(circle at calc(100% - 14px) 6px,#334155 9px,transparent 10px)}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zone{background:#fff;border:3px dashed var(--c);border-radius:16px;padding:10px;min-height:128px;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.zone:hover{transform:scale(1.02)}.zone.over{background:color-mix(in srgb,var(--c) 14%,#fff);transform:scale(1.04);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.zone.good{animation:good .6s}.zone.bad{animation:badz .5s}
+@keyframes good{40%{background:#bbf7d0;transform:scale(1.06)}}@keyframes badz{25%{background:#fecaca;transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.zh{display:flex;gap:8px;align-items:center}.zi{font-size:26px}.zh b{display:block;color:var(--c);font-size:16px}.zh small{display:block;color:var(--mut);font-size:11px;line-height:1.2}
+.cnt{margin-left:auto;font-style:normal;font-weight:800;background:var(--c);color:#fff;border-radius:12px;padding:1px 9px;font-size:13px}
+.in{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.chip{background:color-mix(in srgb,var(--c) 14%,#fff);border-radius:10px;padding:2px 7px;font-size:12px;font-weight:600;animation:pop .3s}
+.z-amido{--c:var(--amido)}.z-acucar{--c:var(--acucar)}.z-lactose{--c:var(--lactose)}.z-fibra{--c:var(--fibra)}
+.pop{position:fixed;z-index:70;pointer-events:none;font-weight:900;font-size:26px;color:var(--gd);animation:up .9s forwards;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+/* ---------- fim ---------- */
+.end{max-width:640px;margin:22px auto;padding:30px;text-align:center}
+.score{font-size:68px;font-weight:900;color:var(--gd);line-height:1}.new{display:inline-block;background:#fef3c7;color:#92400e;font-weight:800;border-radius:20px;padding:4px 14px;margin:8px 0}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.sum{text-align:left;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--mut);margin:14px 0}.sum p{margin:4px 0}
+/* ---------- responsivo ---------- */
+@media(max-width:860px){
+ .hero{grid-template-columns:1fr;padding:22px}.hero svg{max-height:200px;order:-1}
+ .layout{grid-template-columns:1fr}
+ .cart{position:sticky;bottom:0;top:auto;z-index:15;padding:8px 10px 14px;border-radius:18px 18px 0 0;margin:0 -8px}
+ .cart h2,.zh small,.in,.cart-body::before,.cart-body::after{display:none}
+ .cart-body{border-width:3px;padding:6px;margin:0}.zones{grid-template-columns:repeat(4,1fr);gap:6px}
+ .zone{min-height:64px;padding:6px;border-width:2px;text-align:center}.zh{flex-direction:column;gap:2px}.zi{font-size:22px}.zh b{font-size:12px}.cnt{margin:0;font-size:11px}
+ .row{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.em{font-size:32px}
+}
+@media(max-width:420px){.res{grid-template-columns:1fr}.score{font-size:54px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+
+<!-- TELA INICIAL -->
+<section id="start" class="screen on">
+  <div class="card hero">
+    <div>
+      <span class="sign">Supermercado</span>
+      <h1>Supermercado dos Carboidratos</h1>
+      <p class="desc">Monte o carrinho certo arrastando alimentos para a lista.</p>
+      <div class="facts"><div class="fact"><small>Dificuldade</small><b>Fácil</b></div><div class="fact"><small>Tempo</small><b>6 minutos</b></div></div>
+      <div class="facts"><div class="stat"><small>Melhor pontuação</small><b id="s-best">0</b></div><div class="stat"><small>Partidas realizadas</small><b id="s-games">0</b></div></div>
+      <div class="cats-prev"><span class="pill" style="background:#f59e0b">Amido</span><span class="pill" style="background:#ec4899">Açúcares</span><span class="pill" style="background:#3b82f6">Lactose</span><span class="pill" style="background:#16a34a">Fibras</span></div>
+      <button class="btn" id="go">Começar jogo</button>
+    </div>
+    <svg viewBox="0 0 260 190" role="img" aria-label="Carrinho de compras cheio de alimentos">
+      <text x="48" y="60" font-size="46">🥛</text><text x="100" y="42" font-size="50">🍞</text><text x="154" y="62" font-size="46">🥦</text><text x="76" y="86" font-size="40">🍯</text><text x="132" y="88" font-size="40">🍎</text>
+      <path d="M26 84h196l-24 64H52z" fill="#e2e8f0" stroke="#475569" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M26 84L16 58H0" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M70 90v52M110 90v52M150 90v52M190 90v52" stroke="#94a3b8" stroke-width="3"/>
+      <circle cx="78" cy="166" r="14" fill="#334155"/><circle cx="178" cy="166" r="14" fill="#334155"/><circle cx="78" cy="166" r="5" fill="#cbd5e1"/><circle cx="178" cy="166" r="5" fill="#cbd5e1"/>
+    </svg>
+  </div>
+</section>
+
+<!-- JOGO -->
+<section id="game" class="screen">
+  <div class="hud" role="group" aria-label="Painel do jogo">
+    <div class="stat big"><small>Pontuação</small><b id="score">0</b></div>
+    <div class="stat big timer" id="timebox"><small>Tempo</small><b id="time">06:00</b></div>
+    <div class="stat big"><small>Melhor pontuação</small><b id="best">0</b></div>
+    <div class="stat big"><small>Partidas</small><b id="games">0</b></div>
+    <div class="stat big"><small>Acertos / Erros</small><b><span id="okc">0</span> / <span id="errc">0</span></b></div>
+    <div class="stat big"><small>Classificados</small><b id="prog">0/23</b></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="topline"><div id="msg" role="status" aria-live="polite">Arraste um alimento até a categoria certa, ou clique/toque nele e depois na categoria.</div><button class="btn alt small" id="quit">Voltar ao início</button></div>
+  <div class="layout">
+    <div class="card shelves"><h2>Prateleiras do mercado</h2><div id="shelves"></div></div>
+    <div class="card cart"><h2>Seu carrinho</h2><div class="cart-body"><div class="zones" id="zones"></div></div></div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section id="end" class="screen">
+  <div class="card end">
+    <span class="sign" id="e-why">Fim de jogo</span>
+    <h1 style="font-size:30px">Pontuação final</h1>
+    <div class="score" id="e-score">0</div>
+    <div class="new" id="e-new" hidden>Novo recorde!</div>
+    <div class="res"><div class="stat"><small>Acertos</small><b id="e-ok">0</b></div><div class="stat"><small>Erros</small><b id="e-err">0</b></div><div class="stat"><small>Sem classificar</small><b id="e-left">0</b></div></div>
+    <p id="e-msg" style="font-size:18px;font-weight:600"></p>
+    <div class="sum"><p><b>Amido:</b> reserva de energia dos vegetais (arroz, batata, milho).</p><p><b>Açúcares:</b> glicose, frutose e sacarose, de energia rápida.</p><p><b>Lactose:</b> o açúcar do leite, formado por glicose + galactose.</p><p><b>Fibras:</b> como a celulose, que os humanos não digerem, mas ajudam o intestino.</p></div>
+    <button class="btn" id="again">Jogar novamente</button> <button class="btn alt" id="home">Início</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const KEY = "supermercado-carboidratos.v1", TOTAL_MS = 6 * 60 * 1000, PTS = 10;
+  const ICON = {
+    mandioca: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 31C11 16 28 7 42 9c2 13-7 30-24 34-9 2-14-4-13-12z" fill="#a16207"/><path d="M11 31c7-11 18-17 29-19" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+    acucar: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff" stroke="#94a3b8" stroke-width="2"><rect x="5" y="26" width="17" height="17" rx="3"/><rect x="25" y="26" width="17" height="17" rx="3"/><rect x="15" y="8" width="17" height="17" rx="3"/></g></svg>',
+    lentilha: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#c2410c" stroke="#7c2d12" stroke-width="1.5"><circle cx="14" cy="15" r="7"/><circle cx="32" cy="13" r="7"/><circle cx="22" cy="29" r="7"/><circle cx="38" cy="31" r="7"/><circle cx="10" cy="36" r="6"/></g></svg>'
+  };
+  const CATS = [
+    { id: "amido", n: "Amido", ic: "🌾", d: "Reserva de energia dos vegetais" },
+    { id: "acucar", n: "Açúcares", ic: "🍬", d: "Glicose, frutose e sacarose" },
+    { id: "lactose", n: "Lactose", ic: "🥛", d: "O açúcar do leite" },
+    { id: "fibra", n: "Fibras", ic: "🥦", d: "Ajudam o intestino; a celulose não é digerida" }
+  ];
+  const catName = id => CATS.find(c => c.id === id).n;
+  const F = (n, i, c, w) => ({ n, i, c, w });
+  const FOODS = [
+    F("Arroz", "🍚", "amido", "O arroz é rico em amido, a reserva de energia dos vegetais."),
+    F("Batata", "🥔", "amido", "A batata guarda energia na forma de amido."),
+    F("Pão", "🍞", "amido", "O pão é feito de farinha de trigo, rica em amido."),
+    F("Macarrão", "🍝", "amido", "A massa vem de cereais ricos em amido."),
+    F("Milho", "🌽", "amido", "O grão de milho armazena amido."),
+    F("Mandioca", "svg:mandioca", "amido", "A mandioca é uma raiz rica em amido."),
+    F("Mel", "🍯", "acucar", "O mel é rico em frutose e glicose."),
+    F("Açúcar", "svg:acucar", "acucar", "O açúcar de mesa é sacarose (glicose + frutose)."),
+    F("Refrigerante", "🥤", "acucar", "O refrigerante comum tem açúcares adicionados, como a sacarose."),
+    F("Bala", "🍬", "acucar", "Doces são feitos principalmente de açúcares."),
+    F("Uva", "🍇", "acucar", "A uva é fonte de glicose e frutose."),
+    F("Melancia", "🍉", "acucar", "A melancia tem açúcares, como frutose e glicose."),
+    F("Leite", "🥛", "lactose", "O leite contém lactose, o açúcar do leite."),
+    F("Queijo", "🧀", "lactose", "Queijos frescos contêm lactose (os muito curados têm pouca)."),
+    F("Iogurte", "🥣", "lactose", "O iogurte natural contém lactose."),
+    F("Sorvete de creme", "🍦", "lactose", "O sorvete de creme é feito com leite e contém lactose."),
+    F("Leite em pó", "🥫", "lactose", "O leite em pó mantém a lactose do leite."),
+    F("Aveia", "🌾", "fibra", "A aveia é rica em fibras."),
+    F("Feijão", "🫘", "fibra", "O feijão é rico em fibras (e também tem amido e proteínas)."),
+    F("Lentilha", "svg:lentilha", "fibra", "A lentilha é uma leguminosa rica em fibras."),
+    F("Brócolis", "🥦", "fibra", "O brócolis é rico em fibras."),
+    F("Maçã", "🍎", "fibra", "A maçã tem açúcares, mas é conhecida pelas fibras, principalmente na casca."),
+    F("Couve", "🥬", "fibra", "A couve é uma folha rica em fibras.")
+  ];
+  const OKS = ["Boa!", "Isso mesmo!", "Na mosca!", "Perfeito!", "Muito bem!"];
+  const iconHtml = f => `<span class="em">${f.i.startsWith("svg:") ? ICON[f.i.slice(4)] : f.i}</span>`;
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- armazenamento local ---------- */
+  let store = { best: 0, games: 0 };
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === "object") store = { best: +d.best || 0, games: +d.games || 0 }; } catch (e) {}
+  const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+  /* ---------- telas ---------- */
+  const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); };
+  const home = () => { $("#s-best").textContent = store.best; $("#s-games").textContent = store.games; show("start"); };
+
+  /* ---------- jogo ---------- */
+  let G = null, ghost = null;
+  const total = FOODS.length;
+  function startGame() {
+    if (G) clearInterval(G.timer);
+    G = { score: 0, ok: 0, err: 0, sel: null, running: true, items: FOODS.map(f => ({ ...f, done: false })), deadline: Date.now() + TOTAL_MS, timer: 0 };
+    $("#zones").innerHTML = CATS.map(c => `<div class="zone z-${c.id}" data-z="${c.id}" role="button" tabindex="0" aria-label="Categoria ${c.n}"><div class="zh"><span class="zi">${c.ic}</span><span><b>${c.n}</b><small>${c.d}</small></span><em class="cnt">0</em></div><div class="in"></div></div>`).join("");
+    const order = shuffle(G.items.map((_, i) => i)); let html = "";
+    for (let k = 0; k < order.length; k += 6) {
+      html += `<div class="shelf"><div class="row">${order.slice(k, k + 6).map((i, n) => `<button class="food" data-i="${i}" style="animation-delay:${(k + n) * 30}ms" aria-label="${G.items[i].n}">${iconHtml(G.items[i])}<span>${G.items[i].n}</span></button>`).join("")}</div><div class="board"></div></div>`;
+    }
+    $("#shelves").innerHTML = html;
+    document.querySelectorAll(".food").forEach(bindCard);
+    document.querySelectorAll(".zone").forEach(z => {
+      z.onclick = () => { if (G.sel != null) place(G.sel, z.dataset.z); else say(null, "Escolha primeiro um alimento na prateleira."); };
+      z.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && G.sel != null) { e.preventDefault(); place(G.sel, z.dataset.z); } };
+    });
+    say(null, "Arraste um alimento até a categoria certa, ou clique/toque nele e depois na categoria.");
+    hud(); show("game");
+    G.timer = setInterval(tick, 200); tick();
+  }
+  const fmt = ms => { const t = Math.ceil(ms / 1000); return String(t / 60 | 0).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  function tick() {
+    const left = G.deadline - Date.now();
+    if (left <= 0) { $("#time").textContent = "00:00"; finish("time"); return; }
+    $("#time").textContent = fmt(left); $("#timebox").classList.toggle("warn", left < 30000);
+  }
+  function hud() {
+    const sc = $("#score"); if (sc.textContent !== String(G.score)) { sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
+    sc.textContent = G.score; $("#best").textContent = Math.max(store.best, G.score); $("#games").textContent = store.games;
+    $("#okc").textContent = G.ok; $("#errc").textContent = G.err; $("#prog").textContent = G.ok + "/" + total; $("#bar").style.width = (G.ok / total * 100) + "%";
+  }
+  function say(good, text) { const m = $("#msg"); m.className = good === true ? "ok" : good === false ? "bad" : ""; m.textContent = text; }
+  const clearSel = () => { G.sel = null; document.querySelectorAll(".food.sel").forEach(b => b.classList.remove("sel")); };
+  function select(btn) {
+    const i = +btn.dataset.i; if (!G.running || G.items[i].done) return;
+    const was = G.sel === i; clearSel();
+    if (!was) { G.sel = i; btn.classList.add("sel"); say(null, `Selecionado: ${G.items[i].n}. Agora clique ou toque na categoria certa.`); }
+  }
+  function flash(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function place(i, zid) {
+    if (!G || !G.running) return;
+    const f = G.items[i]; if (!f || f.done) return;       // impede contar o mesmo alimento duas vezes
+    const z = document.querySelector(`.zone[data-z="${zid}"]`), card = document.querySelector(`.food[data-i="${i}"]`);
+    clearSel();
+    if (f.c === zid) {
+      f.done = true; G.ok++; G.score += PTS;
+      if (card) { card.disabled = true; card.classList.add("gone"); setTimeout(() => card.remove(), 350); }
+      z.querySelector(".in").insertAdjacentHTML("beforeend", `<span class="chip">${f.i.startsWith("svg:") ? "" : f.i + " "}${f.n}</span>`);
+      const c = z.querySelector(".cnt"); c.textContent = +c.textContent + 1;
+      flash(z, "good"); popText(z, "+10");
+      say(true, `${OKS[Math.random() * OKS.length | 0]} ${f.w}`);
+      hud();
+      if (G.ok === total) setTimeout(() => finish("done"), 600);
+    } else {
+      G.err++;
+      if (card) flash(card, "shake");
+      flash(z, "bad");
+      say(false, `${f.n} não vai em ${catName(zid)}. ${f.w} Tente de novo!`);
+      hud();
+    }
+  }
+  function popText(el, t) {
+    const r = el.getBoundingClientRect(), p = document.createElement("div"); p.className = "pop"; p.textContent = t;
+    p.style.left = (r.left + r.width / 2 - 20) + "px"; p.style.top = (r.top + 10) + "px"; document.body.append(p); setTimeout(() => p.remove(), 900);
+  }
+
+  /* arrastar (mouse/caneta); no toque, selecionar e tocar na categoria */
+  const zoneAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest(".zone"); };
+  function clearDrag() { if (ghost) { ghost.remove(); ghost = null; } document.querySelectorAll(".zone.over").forEach(z => z.classList.remove("over")); document.querySelectorAll(".food.lift").forEach(b => b.classList.remove("lift")); }
+  function bindCard(btn) {
+    let sx = 0, sy = 0, pid = null, moved = false;
+    btn.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch" || !G.running || G.items[+btn.dataset.i].done) return;
+      sx = e.clientX; sy = e.clientY; pid = e.pointerId; moved = false; btn.setPointerCapture(pid);
+    });
+    btn.addEventListener("pointermove", e => {
+      if (pid == null) return;
+      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) {
+        moved = true; clearSel(); btn.classList.add("lift");
+        ghost = btn.cloneNode(true); ghost.className = "food ghost"; ghost.style.width = btn.offsetWidth + "px"; document.body.append(ghost);
+      }
+      if (ghost) {
+        ghost.style.left = (e.clientX - btn.offsetWidth / 2) + "px"; ghost.style.top = (e.clientY - 34) + "px";
+        const z = zoneAt(e.clientX, e.clientY); document.querySelectorAll(".zone").forEach(q => q.classList.toggle("over", q === z));
+      }
+    });
+    const end = e => {
+      if (pid == null) return; pid = null;
+      const z = moved && e ? zoneAt(e.clientX, e.clientY) : null;
+      clearDrag();
+      if (moved) { btn._drag = true; if (z) place(+btn.dataset.i, z.dataset.z); }
+    };
+    btn.addEventListener("pointerup", end);
+    btn.addEventListener("pointercancel", () => end(null));
+    btn.addEventListener("click", () => { if (btn._drag) { btn._drag = false; return; } select(btn); });
+  }
+
+  /* ---------- final ---------- */
+  function finish(reason) {
+    if (!G || !G.running) return;
+    G.running = false; clearInterval(G.timer); clearDrag();
+    const record = G.score > store.best;
+    store.games++; if (record) store.best = G.score; saveStore(); try{parent.postMessage({bv:"score",pts:G.score},"*");}catch(e){}
+    const pct = G.score / (total * PTS), left = total - G.ok;
+    let msg = pct >= .9 ? "Excelente! Você domina as fontes de carboidratos." : pct >= .7 ? "Muito bom! Falta pouco para a perfeição." : pct >= .4 ? "Bom começo! Revise as categorias e tente de novo." : "Continue praticando: leia a dica que aparece a cada erro.";
+    if (reason === "time") msg = "O tempo acabou. " + msg;
+    $("#e-why").textContent = reason === "time" ? "Tempo esgotado" : "Carrinho completo";
+    $("#e-score").textContent = G.score; $("#e-ok").textContent = G.ok; $("#e-err").textContent = G.err; $("#e-left").textContent = left;
+    $("#e-new").hidden = !(record && G.score > 0); $("#e-msg").textContent = msg;
+    show("end");
+  }
+
+  $("#go").onclick = startGame; $("#again").onclick = startGame; $("#home").onclick = home;
+  $("#quit").onclick = () => { if (G && G.running && !confirm("Sair da partida? O progresso será perdido.")) return; if (G) { G.running = false; clearInterval(G.timer); clearDrag(); } home(); };
+  document.addEventListener("visibilitychange", () => { if (G && G.running) tick(); });
+  home();
+})();
+</script>
+</body>
+</html>

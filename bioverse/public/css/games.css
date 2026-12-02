@@ -1,0 +1,57 @@
+/* ===== Palco do jogo (tela cheia) ===== */
+.stage{position:fixed;inset:0;z-index:100;background:#000;color:#fff;overflow:hidden;animation:vin .3s ease}
+.stage-bar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));pointer-events:none}
+.stage-bar>*{pointer-events:auto}.stage-title{font-size:13px;opacity:.7;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage-r{margin-left:auto;display:flex;gap:8px}
+.pill{background:#0b1220cc;border:1px solid #e2e8f044;border-radius:20px;padding:7px 14px;font-weight:600;font-size:13px;color:#fff;backdrop-filter:blur(6px)}
+.pill.home{background:#2563ebdd;border-color:#93c5fd88}.pill:hover{border-color:#fff}
+.stage-body{position:absolute;inset:0}
+.mo{position:absolute;inset:0;z-index:40;background:#020617d9;display:grid;place-items:center;padding:16px;animation:vin .2s}
+.mo>div{background:#0f172a;border:1px solid #e2e8f033;border-radius:18px;max-width:560px;width:100%;max-height:86dvh;overflow:auto;padding:22px;font-family:Outfit,system-ui,sans-serif}
+.mo h2{margin-top:0}.mo .lst{padding-left:18px}.mo .lst li{margin:6px 0}.mo .lock{opacity:.5}.chk{display:flex;gap:8px;align-items:center}
+.cl{display:grid;gap:10px}.cl>div{display:flex;gap:12px;align-items:center;background:#e2e8f010;border-radius:12px;padding:10px}.cl svg{width:54px;height:54px;flex:none}
+.mb{background:#e2e8f01f;border:1px solid #e2e8f055;color:#fff;border-radius:12px;padding:12px 22px;font-weight:700;transition:transform .15s,background .15s,box-shadow .15s}
+.mb:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--acc) 45%,transparent)}.mb.sm{padding:8px 16px;font-size:14px}
+.fsb{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;display:flex;gap:10px;align-items:center;background:#0b1220ee;border:1px solid #93c5fd88;border-radius:14px;padding:10px 14px;font-size:14px;max-width:94vw}
+.stage .mut{color:#94a3b8}
+/* ===== Menus exclusivos ===== */
+.menu{position:absolute;inset:0;overflow:hidden}.menu-bg{position:absolute;inset:0}.menu-bg svg{width:100%;height:100%}
+.menu-ui{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:64px 6vw 6vh}
+.logo{margin:0;line-height:1.05}.sub{margin:10px 0 0;max-width:460px}.mbtns{display:flex;gap:12px}
+.fore{position:absolute;z-index:1}
+/* 2. Laboratório: holográfico */
+.m-laboratorio-molecular .menu-ui{align-items:flex-end;text-align:right;justify-content:space-between}
+.m-laboratorio-molecular .logo{font-family:Orbitron,sans-serif;font-weight:600;font-size:clamp(24px,4.6vw,54px);letter-spacing:6px;color:#67e8f9;text-shadow:0 0 30px #22d3eeaa}
+.m-laboratorio-molecular .sub{color:#bae6fd;font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:2px}
+.m-laboratorio-molecular .mbtns{flex-direction:column;width:min(340px,80vw)}
+.m-laboratorio-molecular .mb{font-family:Orbitron,sans-serif;letter-spacing:2px;font-size:13px;background:#0891b21f;border:1px solid #22d3ee;color:#cffafe;border-radius:4px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 20px #22d3ee22}
+.m-laboratorio-molecular .mb:hover{background:#06b6d455;box-shadow:inset 0 0 26px #22d3ee66}
+/* ===== Demonstrações ===== */
+.demo{position:absolute;inset:0;display:grid;place-items:center;padding:52px 8px 8px}
+.cv-wrap{display:grid;place-items:center;width:100%;height:100%}.cv-wrap canvas{width:min(100%,calc((100dvh - 64px) * 1.7778));aspect-ratio:16/9;background:#000;border-radius:10px;touch-action:none}
+.hud{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:14px;background:#000a;border:1px solid #e2e8f033;border-radius:10px;padding:6px 12px;font-size:14px;z-index:5;pointer-events:none}
+.touch{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;padding:0 18px;z-index:6;pointer-events:none}.touch>*{pointer-events:auto;display:flex;gap:12px}
+.touch button{width:64px;height:64px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff66;font-size:24px;color:#fff;touch-action:none}
+@media(pointer:fine){.touch{display:none}}
+.endc{position:absolute;inset:0;z-index:8;display:grid;place-items:center;text-align:center;background:#000a}.endc>div{background:#0f172a;border:1px solid #e2e8f044;border-radius:16px;padding:22px;max-width:340px;font-family:Outfit,sans-serif}
+.endc[hidden]{display:none}
+/* laboratório */
+.d-laboratorio-molecular{background:radial-gradient(900px 500px at 70% 30%,#0e749044,#020617);padding:60px 14px 14px;place-items:stretch}
+.labd{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;height:100%;max-width:1200px;margin:0 auto;width:100%}
+.bench{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;overflow:auto}
+.tube{width:96px;background:#0b1b34;border:1px solid #22d3ee55;border-radius:14px;padding:8px;text-align:center;color:#e0f2fe;font-size:13px;transition:transform .15s,box-shadow .15s}
+.tube:hover{transform:translateY(-3px)}.tube.sel{border-color:#22d3ee;box-shadow:0 0 22px #22d3ee55}.tube.ok::after{content:"analisada";display:block;color:#34d399;font-size:11px}
+.tube svg{width:48px;height:92px}
+.holo{background:#0891b21a;border:1px solid #22d3ee88;border-radius:16px;padding:18px;overflow:auto;box-shadow:inset 0 0 40px #22d3ee22;font-family:Outfit,sans-serif}
+.holo h3{font-family:Orbitron,sans-serif;letter-spacing:2px;color:#67e8f9;margin:0 0 8px}.holo table{width:100%;border-collapse:collapse;font-size:14px}.holo td{padding:6px 4px;border-bottom:1px solid #22d3ee33}.holo td:first-child{color:#7dd3fc;width:34%}
+.prog{height:8px;background:#0b1b34;border-radius:8px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width 1.4s linear}
+/* ===== Animações das cenas ===== */
+.float{animation:fl 4.5s ease-in-out infinite}.f2{animation-delay:-1.6s}.f3{animation-delay:-3s}@keyframes fl{50%{transform:translateY(-18px)}}
+.twk{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.glow{filter:drop-shadow(0 0 14px #22d3ee)}.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.bub{animation:bb 3s linear infinite}.b2{animation-delay:-1.2s}@keyframes bb{from{transform:translateY(0);opacity:.8}to{transform:translateY(-70px);opacity:0}}
+.scan{animation:sc 4s linear infinite}@keyframes sc{from{transform:translateY(0)}to{transform:translateY(410px)}}
+.march{animation:mr 6s linear infinite}@keyframes mr{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.flash{animation:fs 1.2s steps(2) infinite}@keyframes fs{50%{opacity:.15}}
+.flame{animation:fm .25s steps(2) infinite;transform-box:fill-box;transform-origin:top center}@keyframes fm{50%{transform:scaleY(1.4)}}
+.drift{animation:dr 40s linear infinite}@keyframes dr{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+.reduce *,.reduce{animation:none!important;transition:none!important}
